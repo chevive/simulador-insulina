@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Simulador de insulina</title>
-<meta name="claude:search" content="Simulador clínico para estudiantes de farmacología: el estudiante entrevista a un paciente virtual con diabetes tipo 2 que toma metformina y gliclazida, revisa sus exámenes, decide iniciar insulina, calcula la dosis y le explica cómo aplicarla. Un panel muestra la confianza, ansiedad y comprensión del paciente, y al final da una calificación con retroalimentación. Parecido a un paciente estandarizado o caso clínico interactivo.">
+<meta name="claude:search" content="Simulador de emergencia para estudiantes de farmacología: una enfermera virtual reporta por voz a un paciente con diabetes tipo 2 en crisis hiperglucémica (cetoacidosis o estado hiperosmolar) y el estudiante, como médico, pide datos y calcula la infusión de insulina, la velocidad de la bomba, el ajuste en el control y el paso a insulina subcutánea. Al final recibe una calificación con retroalimentación. Parecido a un caso clínico interactivo o a una simulación de turno en emergencia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0c0c0c,#e9f5ef);--mute:light-dark(#4b524e,#a7bcb1);--em:#00a86b;--emk:light-dark(#00754b,#41d79c);--pink:light-dark(#ffd6e0,#3d1d28);--panel:light-dark(#f3f6f4,#0a2219);--rule:light-dark(#0c0c0c,#2f5c49);--warn:light-dark(#c2263c,#ff7d8e);--sky:light-dark(#cdeee0,#123a2b)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0c0c0c,#e9f5ef);--mute:light-dark(#4b524e,#a7bcb1);--em:#00a86b;--emk:light-dark(#00754b,#41d79c);--pink:light-dark(#ffd6e0,#3d1d28);--panel:light-dark(#f3f6f4,#0a2219);--rule:light-dark(#0c0c0c,#2f5c49);--warn:light-dark(#c2263c,#ff7d8e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
-button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button,input,select{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border:2px solid var(--rule);background:var(--bg);border-radius:6px;padding:8px 16px;font-weight:600}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--em);outline-offset:2px}
 .pri{background:var(--em);border-color:var(--em);color:#04140d}
 input,select{min-height:44px;border:2px solid var(--rule);border-radius:6px;padding:8px 10px;background:var(--bg);width:100%}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
@@ -37,8 +37,8 @@ header input{background:#ffffff;color:#0c0c0c;border-color:#04140d;width:min(260
 <header>
   <div class="wrap">
     <div>
-      <h1>Inicio de insulina en DM2</h1>
-      <p>Simulador clínico de farmacología · paciente virtual</p>
+      <h1>Insulina en la emergencia</h1>
+      <p>Cálculo de dosis · la enfermera reporta, tú decides</p>
     </div>
     <div><label for="stu">Nombre del estudiante</label><input id="stu" autocomplete="name" placeholder="Escribe tu nombre"></div>
   </div>
@@ -59,7 +59,7 @@ nav.steps button.ok b{background:var(--em);border-color:var(--em);color:#04140d}
 main.wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;padding-block:24px 40px}
 @media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 .stage{background:var(--pink);border:2px solid var(--rule);border-radius:10px;overflow:hidden}
-.stage svg{display:block;width:100%;height:auto;max-height:340px}
+.stage svg{display:block;width:100%;height:auto;max-height:330px}
 .cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:10px 16px;border-top:2px solid var(--rule);background:var(--bg)}
 .cap strong{font-size:18px}
 .panel{border:2px solid var(--rule);border-radius:10px;margin-top:18px;background:var(--bg)}
@@ -68,60 +68,63 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:
 .hint{margin:6px 16px 0;color:var(--mute);font-size:15px}
 </style>
 <main class="wrap">
-<section aria-label="Consulta">
+<section aria-label="Sala de emergencia">
   <div class="stage">
-    <svg id="scene" viewBox="0 0 480 300" role="img" aria-label="Paciente sentado en el consultorio">
+    <svg viewBox="0 0 480 300" role="img" aria-label="Enfermera junto a la bomba de infusión en la sala de emergencia">
       <rect width="480" height="300" fill="var(--pink)"/>
-      <rect x="34" y="26" width="128" height="160" rx="4" fill="var(--sky)" stroke="var(--rule)" stroke-width="3"/>
-      <path d="M98 26v160M34 106h128" stroke="var(--rule)" stroke-width="3"/>
-      <path d="M162 40 L300 300 L380 300 L162 120Z" fill="#ffffff" opacity=".16"/>
-      <rect x="352" y="38" width="96" height="122" rx="4" fill="var(--bg)" stroke="var(--rule)" stroke-width="3"/>
-      <path d="M366 140 L386 112 L404 124 L434 70" fill="none" stroke="var(--em)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M366 58h56M366 70h36" stroke="var(--rule)" stroke-width="3" stroke-linecap="round"/>
-      <rect x="166" y="96" width="148" height="190" rx="22" fill="#3b3f3d"/>
-      <path id="hairBack" d="" fill="#2b211c"/>
-      <path id="body" d="M136 300 Q140 214 240 204 Q340 214 344 300Z" fill="#2f6fb0"/>
-      <path d="M220 206 L240 236 L260 206" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" opacity=".85"/>
-      <rect x="226" y="180" width="28" height="30" rx="8" fill="#c58c68"/>
-      <ellipse cx="200" cy="152" rx="8" ry="12" fill="#b97f5d"/><ellipse cx="280" cy="152" rx="8" ry="12" fill="#b97f5d"/>
-      <ellipse id="head" cx="240" cy="146" rx="40" ry="48" fill="#c58c68"/>
-      <path d="M205 162 Q240 196 275 162 Q270 190 240 194 Q210 190 205 162Z" fill="#a86f50" opacity=".35"/>
-      <path id="hair" d="" fill="#2b211c"/>
-      <path id="b1" d="" stroke="#2b211c" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <path id="b2" d="" stroke="#2b211c" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <circle cx="226" cy="148" r="4" fill="#1b1411"/><circle cx="254" cy="148" r="4" fill="#1b1411"/>
-      <path d="M240 152 Q236 164 242 166" fill="none" stroke="#8a5a40" stroke-width="3" stroke-linecap="round"/>
-      <path id="mouth" d="" stroke="#6e3326" stroke-width="4" stroke-linecap="round" fill="none"/>
-      <rect x="0" y="262" width="480" height="38" fill="var(--panel)"/>
-      <path d="M0 262h480" stroke="var(--rule)" stroke-width="3"/>
-      <g transform="translate(392 226)"><rect x="0" y="10" width="26" height="36" rx="4" fill="#ffffff" stroke="var(--rule)" stroke-width="2.5"/><rect x="3" y="0" width="20" height="12" rx="2" fill="#ff8a3d" stroke="var(--rule)" stroke-width="2.5"/><rect x="4" y="22" width="18" height="12" fill="var(--em)"/></g>
-      <text x="380" y="292" font-size="13" fill="var(--mute)" font-family="Schibsted Grotesk, sans-serif">NPH 100 UI/mL</text>
+      <path d="M0 0h74v262H0Z" fill="#00875a"/>
+      <path d="M18 0v262M40 0v262M60 0v262" stroke="#006b47" stroke-width="5"/>
+      <path d="M0 6h120" stroke="var(--rule)" stroke-width="4"/>
+      <rect x="318" y="20" width="132" height="84" rx="8" fill="#0d1613" stroke="var(--rule)" stroke-width="3"/>
+      <polyline points="328,62 348,62 354,46 360,76 366,62 388,62 394,50 400,72 406,62 440,62" fill="none" stroke="#41d79c" stroke-width="3" stroke-linejoin="round"/>
+      <text id="monFc" x="330" y="94" font-size="15" fill="#41d79c" font-family="Schibsted Grotesk, sans-serif" font-weight="800"></text>
+      <text id="monPa" x="440" y="94" text-anchor="end" font-size="15" fill="#ffd6e0" font-family="Schibsted Grotesk, sans-serif" font-weight="800"></text>
+      <path d="M404 112v176" stroke="var(--rule)" stroke-width="4"/>
+      <path d="M386 112h36" stroke="var(--rule)" stroke-width="4"/>
+      <rect x="388" y="116" width="30" height="44" rx="8" fill="#ffffff" opacity=".9" stroke="var(--rule)" stroke-width="2.5"/>
+      <path d="M403 160 Q404 172 396 176" fill="none" stroke="var(--rule)" stroke-width="2"/>
+      <rect x="364" y="174" width="80" height="62" rx="6" fill="#f2f2ef" stroke="var(--rule)" stroke-width="3"/>
+      <rect x="372" y="182" width="64" height="26" rx="3" fill="#0d1613"/>
+      <text id="pump" x="404" y="200" text-anchor="middle" font-size="14" fill="#41d79c" font-family="Schibsted Grotesk, sans-serif" font-weight="800">-- mL/h</text>
+      <circle cx="380" cy="222" r="5" fill="#00a86b"/><circle cx="396" cy="222" r="5" fill="#c2263c"/>
+      <path d="M142 300 Q146 214 214 204 Q282 214 286 300Z" fill="#00875a"/>
+      <path d="M194 206 L214 234 L234 206" fill="none" stroke="#e8f5ee" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="201" y="176" width="26" height="32" rx="8" fill="#b97f5d"/>
+      <ellipse cx="214" cy="80" rx="22" ry="18" fill="#2b211c"/>
+      <ellipse cx="177" cy="138" rx="7" ry="11" fill="#a86f50"/><ellipse cx="251" cy="138" rx="7" ry="11" fill="#a86f50"/>
+      <ellipse cx="214" cy="134" rx="37" ry="45" fill="#b97f5d"/>
+      <path d="M177 128 Q176 88 214 88 Q252 88 251 128 Q240 104 214 104 Q190 104 177 128Z" fill="#2b211c"/>
+      <path d="M190 122 L206 120 M222 120 L238 122" stroke="#2b211c" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="200" cy="134" r="4" fill="#1b1411"/><circle cx="228" cy="134" r="4" fill="#1b1411"/>
+      <path d="M214 138 Q210 150 216 152" fill="none" stroke="#8a5a40" stroke-width="3" stroke-linecap="round"/>
+      <path d="M201 162 Q214 170 227 162" fill="none" stroke="#6e3326" stroke-width="4" stroke-linecap="round"/>
+      <g transform="rotate(-6 220 262)"><rect x="176" y="228" width="72" height="84" rx="5" fill="#8a5a2b" stroke="var(--rule)" stroke-width="2.5"/><rect x="183" y="238" width="58" height="70" fill="#ffffff"/><path d="M190 252h40M190 264h44M190 276h30M190 288h40" stroke="#9aa59f" stroke-width="3"/><rect x="200" y="224" width="24" height="10" rx="2" fill="#9aa59f" stroke="var(--rule)" stroke-width="2"/></g>
     </svg>
-    <div class="cap"><span><strong id="pname"></strong> <span id="pinfo"></span></span><span class="small">Paciente ficticio · datos generados al azar</span></div>
+    <div class="cap"><span><strong>Lcda. Mayra Toapanta</strong> · enfermera de emergencia</span><span class="small">Paciente ficticio · datos generados al azar</span></div>
   </div>
 
 <style>
-.log{height:min(360px,52vh);overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:2px solid var(--rule)}
+.log{height:min(340px,50vh);overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:2px solid var(--rule)}
 .msg{max-width:88%;padding:9px 12px;border-radius:10px;line-height:1.45}
 .msg small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
 .msg.est{align-self:flex-end;background:var(--ink);color:var(--bg)}
 .msg.est small{color:inherit;opacity:.75}
-.msg.pac{align-self:flex-start;background:var(--panel);border:2px solid var(--rule)}
-.msg.sys{align-self:center;font-size:14px;color:var(--mute);text-align:center;max-width:100%}
-.composer{display:flex;gap:8px;padding:12px 16px}
-.composer input{flex:1}
+.msg.enf{align-self:flex-start;background:var(--panel);border:2px solid var(--rule)}
+.msg.sys{align-self:center;text-align:center;max-width:100%}
+.composer{display:flex;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.composer input{flex:1 1 220px}
 #mic.on{background:var(--warn);border-color:var(--warn);color:#fff}
+#note{padding:0 16px 10px;color:var(--warn);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px}
 .chips button{font-size:14px;min-height:36px;padding:6px 10px;border-width:1.5px;font-weight:400}
-#note{padding:0 16px 10px;color:var(--warn);font-size:14px;min-height:0}
 </style>
   <div class="panel" id="chatPanel">
-    <h2 id="chatTitle">Entrevista</h2>
+    <h2>Conversación con enfermería</h2>
     <p class="hint" id="chatHint"></p>
     <div class="log" id="log" aria-live="polite"></div>
     <form class="composer" id="form">
-      <button type="button" id="mic" aria-label="Hablar con el micrófono">Hablar</button>
-      <input id="msg" autocomplete="off" placeholder="Escribe lo que le dices al paciente">
+      <button type="button" id="mic" aria-pressed="false">Hablar</button>
+      <input id="msg" autocomplete="off" placeholder="Pregúntale o dile algo a la enfermera">
       <button class="pri" type="submit">Enviar</button>
     </form>
     <div id="note"></div>
@@ -129,70 +132,18 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:
   </div>
 
 <style>
-table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:9px 10px;border-bottom:1.5px solid var(--rule);vertical-align:top}
-th{font-size:14px;color:var(--mute);font-weight:600}
-td.hi{font-weight:800;color:var(--warn)}
-.scroll{overflow-x:auto}
-.rx{margin-top:14px;padding:12px 14px;background:var(--panel);border-radius:8px}
-.rx ul{margin:6px 0 0;padding-left:20px}
-.nextrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
-</style>
-  <div class="panel" id="p2" hidden>
-    <h2>Resultados y tratamiento actual</h2>
-    <p class="hint">Lee los datos que trae el paciente. Los vas a necesitar para decidir y calcular.</p>
-    <div class="in">
-      <div class="scroll"><table><thead><tr><th>Parámetro</th><th>Resultado</th><th>Referencia o meta</th></tr></thead><tbody id="labs"></tbody></table></div>
-      <div class="rx"><strong>Tratamiento actual</strong><ul id="meds"></ul></div>
-      <div class="nextrow"><button type="button" data-go="1">Volver a la entrevista</button><button type="button" class="pri" data-go="3">Siguiente: decisión</button></div>
-    </div>
-  </div>
-
-<style>
-fieldset{border:0;padding:0;margin:0 0 18px}
-legend{font-weight:800;font-size:18px;margin-bottom:8px;padding:0}
-.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--rule);border-radius:8px;margin-bottom:6px;cursor:pointer}
-.opt input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--em)}
-.opt:has(input:checked){background:var(--panel);border-width:2.5px}
-</style>
-  <div class="panel" id="p3" hidden>
-    <h2>Decisión terapéutica</h2>
-    <p class="hint">Con lo que obtuviste en la entrevista y los resultados, decide qué hacer.</p>
-    <div class="in" id="dec"></div>
-  </div>
-
-<style>
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px 18px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px 18px}
 .f label{display:block;font-weight:600;margin-bottom:4px}
 .f small{display:block;color:var(--mute);font-size:14px;margin-top:3px}
-.box{background:var(--panel);border-radius:8px;padding:12px 14px;margin:6px 0 16px}
-.box b{font-size:20px}
+.box{background:var(--panel);border-radius:8px;padding:12px 14px;margin:0 0 16px}
 h3{font-size:18px;margin:18px 0 10px}
-.pair{display:flex;gap:8px;align-items:center}
-.pair span{flex:none}
+.nextrow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
 </style>
-  <div class="panel" id="p4" hidden>
-    <h2>Cálculo de la dosis</h2>
-    <p class="hint">Calcula como lo harías en la consulta. La app no te dice si está bien hasta el final.</p>
-    <div class="in">
-      <div class="box">Peso del paciente: <b id="kg"></b> · Presentación: insulina de 100 UI/mL, frasco de 10 mL</div>
-      <div class="grid2">
-        <div class="f"><label for="c_tipo">Tipo de insulina</label><select id="c_tipo"><option value="">Elegir</option><option value="nph">NPH (humana, acción intermedia)</option><option value="reg">Regular (humana, acción rápida)</option><option value="gla">Glargina (análogo de acción prolongada)</option></select></div>
-        <div class="f"><label for="c_hora">Hora de aplicación</label><select id="c_hora"><option value="">Elegir</option><option value="am">Al levantarse, en ayunas</option><option value="pm">Antes de dormir (cerca de las 22:00)</option><option value="comidas">Antes de cada comida</option></select></div>
-        <div class="f"><label for="c_fac">Factor de inicio (U/kg/día)</label><input id="c_fac" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></div>
-        <div class="f"><label for="c_dosis">Dosis inicial (U/día)</label><input id="c_dosis" type="number" inputmode="numeric" step="1" min="0" placeholder="U"></div>
-        <div class="f"><label for="c_vol">Volumen a cargar (mL)</label><input id="c_vol" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"><small>Con insulina de 100 UI/mL</small></div>
-      </div>
-      <h3>Titulación</h3>
-      <div class="grid2">
-        <div class="f"><label for="c_inc">Aumentar (U)</label><input id="c_inc" type="number" inputmode="numeric" step="1" min="0"></div>
-        <div class="f"><label for="c_dias">Cada (días)</label><input id="c_dias" type="number" inputmode="numeric" step="1" min="0"></div>
-        <div class="f"><label for="c_lo">Meta de glucemia en ayunas (mg/dL)</label><div class="pair"><input id="c_lo" type="number" inputmode="numeric" placeholder="desde" aria-label="Meta desde"><span>a</span><input id="c_hi" type="number" inputmode="numeric" placeholder="hasta" aria-label="Meta hasta"></div></div>
-      </div>
-      <h3>Situación de seguimiento</h3>
-      <p id="hypoTxt" style="margin-top:0"></p>
-      <div class="grid2"><div class="f"><label for="c_new">Nueva dosis (U/día)</label><input id="c_new" type="number" inputmode="numeric" step="1" min="0"></div></div>
-      <div class="nextrow"><button type="button" data-go="3">Volver a la decisión</button><button type="button" class="pri" data-go="5">Siguiente: explicar al paciente</button></div>
+  <div class="panel" id="pOrder" hidden>
+    <h2 id="oTitle"></h2>
+    <p class="hint" id="oHint"></p>
+    <div class="in"><div id="oBox"></div><div class="grid2" id="oForm"></div>
+      <div class="nextrow"><button type="button" id="back">Volver</button><button type="button" class="pri" id="give">Dar la orden a la enfermera</button></div>
     </div>
   </div>
 
@@ -204,6 +155,7 @@ h3{font-size:18px;margin:18px 0 10px}
 .bar{height:14px;background:var(--panel);border-radius:7px;overflow:hidden;border:1.5px solid var(--rule)}
 .bar i{display:block;height:100%;background:var(--em)}
 .items{padding:0 16px 8px}
+.items h3{margin-top:14px}
 .it{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;padding:10px 0;border-top:1.5px solid var(--rule)}
 .tag{font-size:13px;font-weight:800;padding:3px 8px;border-radius:5px;text-align:center;align-self:start}
 .tag.ok{background:var(--em);color:#04140d}.tag.par{background:var(--pink);color:var(--ink);border:1.5px solid var(--rule)}.tag.no{background:var(--warn);color:#fff}
@@ -211,49 +163,48 @@ h3{font-size:18px;margin:18px 0 10px}
 .key{margin:8px 16px 16px;padding:14px;background:var(--panel);border-radius:8px}
 .key ul{margin:6px 0 0;padding-left:20px}
 </style>
-  <div class="panel" id="p6" hidden>
+  <div class="panel" id="pGrade" hidden>
     <div class="score"><div><div class="small" style="color:#04140d">Calificación</div><div class="n" id="total"></div></div><div style="flex:1;min-width:200px"><strong id="verdict"></strong><div id="caseLine"></div></div></div>
     <div class="secs" id="secs"></div>
     <div class="items" id="items"></div>
     <div class="key" id="key"></div>
     <div class="in nextrow"><button type="button" id="copy">Copiar informe</button><button type="button" class="pri" id="again">Nuevo paciente</button></div>
-    <textarea id="copyBox" hidden rows="8" style="width:calc(100% - 32px);margin:0 16px 16px;border:2px solid var(--rule);border-radius:6px;padding:8px;background:var(--bg)"></textarea>
+    <textarea id="copyBox" hidden rows="8" style="width:calc(100% - 32px);margin:0 16px 16px;border:2px solid var(--rule);border-radius:6px;padding:8px;background:var(--bg);color:var(--ink);font:inherit"></textarea>
   </div>
 </section>
 
 <style>
 aside{display:flex;flex-direction:column;gap:18px}
 .card{border:2px solid var(--rule);border-radius:10px;padding:14px 16px}
-.card h2{font-size:18px;margin-bottom:6px}
-.emo{font-size:32px;font-weight:800;line-height:1.1;margin-bottom:10px;color:var(--emk)}
-.m{display:grid;grid-template-columns:7em minmax(0,1fr) 2.6em;gap:8px;align-items:center;margin:6px 0;font-size:15px}
-.m .bar i{transition:width .5s}
-.m.anx .bar i{background:var(--warn)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.tags span{font-size:13px;padding:3px 8px;border-radius:5px;background:var(--panel);border:1.5px solid var(--rule)}
+.card h2{font-size:18px;margin-bottom:8px}
+.sheet{width:100%;border-collapse:collapse;font-size:15px}
+.sheet td{padding:6px 0;border-bottom:1.5px solid var(--rule);vertical-align:top}
+.sheet td+td{text-align:right;font-weight:600;padding-left:10px}
+.sheet td.no{color:var(--mute);font-weight:400}
+.sheet td.hi{color:var(--warn);font-weight:800}
+.ord{margin:0;padding-left:18px;font-size:15px}
+.ord li{margin-bottom:6px}
 .sw{display:flex;gap:10px;align-items:center;min-height:44px}
-.sw input{width:22px;height:22px;min-height:0;accent-color:var(--em)}
+.sw input{width:22px;height:22px;min-height:0;accent-color:var(--em);flex:none}
 .codeRow{display:flex;gap:8px;margin-top:8px}
 .codeRow input{text-transform:uppercase}
 </style>
-<aside aria-label="Análisis de la interacción">
+<aside aria-label="Datos del caso">
   <div class="card">
-    <h2>Análisis de la interacción</h2>
-    <div class="small">Emoción predominante</div>
-    <div class="emo" id="emo"></div>
-    <div class="m"><span>Confianza</span><div class="bar"><i id="mConf"></i></div><span id="vConf"></span></div>
-    <div class="m anx"><span>Ansiedad</span><div class="bar"><i id="mAnx"></i></div><span id="vAnx"></span></div>
-    <div class="m"><span>Comprensión</span><div class="bar"><i id="mUnd"></i></div><span id="vUnd"></span></div>
+    <h2>Hoja de emergencia</h2>
+    <div class="small" style="margin-bottom:6px">Se llena con lo que reporta o responde la enfermera.</div>
+    <table class="sheet"><tbody id="sheet"></tbody></table>
   </div>
   <div class="card">
-    <h2>Datos clave de la entrevista</h2>
-    <div class="m"><span id="kCount"></span><div class="bar"><i id="kBar"></i></div><span></span></div>
-    <div class="tags" id="kTags"></div>
+    <h2>Órdenes dadas</h2>
+    <ol class="ord" id="orders"></ol>
   </div>
-  <div class="card" id="indCard">
-    <h2>Indicaciones explicadas</h2>
-    <div class="m"><span id="iCount"></span><div class="bar"><i id="iBar"></i></div><span></span></div>
-    <div class="tags" id="iTags"></div>
+  <div class="card">
+    <h2>Voz y micrófono</h2>
+    <label class="sw"><input type="checkbox" id="voiceOn" checked> Voz de la enfermera</label>
+    <label for="voiceSel" class="small">Voz</label>
+    <select id="voiceSel"></select>
+    <p class="small" id="voiceNote" style="margin:8px 0 0"></p>
   </div>
   <div class="card">
     <h2>Caso</h2>
@@ -261,7 +212,6 @@ aside{display:flex;flex-direction:column;gap:18px}
     <div class="small">Con el mismo código se repite el mismo paciente.</div>
     <div class="codeRow"><input id="codeIn" maxlength="6" placeholder="Código" aria-label="Abrir caso por código"><button type="button" id="openCode">Abrir</button></div>
     <div class="codeRow"><button type="button" id="newCase" style="width:100%">Nuevo paciente</button></div>
-    <label class="sw"><input type="checkbox" id="voice"> Voz del paciente</label>
   </div>
 </aside>
 </main>
@@ -269,7 +219,7 @@ aside{display:flex;flex-direction:column;gap:18px}
 <style>
 footer{border-top:2px solid var(--rule);padding-block:18px 28px;font-size:14px;color:var(--mute)}
 </style>
-<footer><div class="wrap">Prototipo docente. Las dosis siguen los Standards of Care in Diabetes 2026 de la ADA (sección 9): inicio de 10 U/día o 0,1–0,2 U/kg/día, ajuste de 2 U cada 3 días y reducción del 10–20 % ante hipoglucemia sin causa clara. Verifica la disponibilidad de cada fármaco en el CNMB 12.ª revisión.</div></footer>
+<footer><div class="wrap">Prototipo docente. Dosis según el consenso 2024 sobre crisis hiperglucémicas en adultos (ADA, EASD, JBDS, AACE, DTS): infusión fija de insulina regular a 0,1 U/kg/h en cetoacidosis y 0,05 U/kg/h en estado hiperosmolar, insulina diferida si el potasio es menor de 3,5, dextrosa al bajar de 250 mg/dL y paso a subcutánea con 0,5–0,6 U/kg/día (0,3 si hay riesgo de hipoglucemia). Verifica la disponibilidad de cada fármaco en el CNMB 12.ª revisión.</div></footer>
 
 <script>
 {
@@ -278,325 +228,367 @@ const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const fmt=(x,d=1)=>Number(x).toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});
+const r1=x=>Math.round(x*10)/10;
+const num=v=>v===''||v==null?NaN:+String(v).replace(',','.');
+const near=(v,t,tol)=>Number.isFinite(v)&&Math.abs(v-t)<=tol;
 
-const STEPS=['Entrevista','Resultados','Decisión','Cálculo','Indicaciones','Retroalimentación'];
-const NAMES={m:['Jorge Paredes','Luis Andrango','Marco Tapia','Segundo Quishpe','Fernando Ruiz','Galo Moreno'],f:['Rosa Chicaiza','Martha Cevallos','Gloria Pilco','Carmen Yépez','Lucía Benítez','Inés Guamán']};
-const JOBS=[
- {m:'taxista',f:'taxista',up:'5 y media',sleep:'10 de la noche',ej:'Ejercicio casi nada, paso todo el día sentado en el carro.'},
- {m:'comerciante en el mercado',f:'comerciante en el mercado',up:'5',sleep:'9 y media de la noche',ej:'Camino harto en el mercado cargando cosas, pero ejercicio como tal no hago.'},
- {m:'agricultor',f:'agricultora',up:'5',sleep:'9 de la noche',ej:'Trabajo en el terreno toda la mañana, eso es bastante movimiento.'},
- {m:'profesor jubilado',f:'profesora jubilada',up:'6 y media',sleep:'10 y media de la noche',ej:'Salgo a caminar media hora en las tardes, cuando no llueve.'},
- {m:'sastre',f:'costurera',up:'6',sleep:'10 de la noche',ej:'Paso sentado en la máquina casi todo el día.'}
-];
-const FEARS=[
- {id:'ciego',say:'Mi vecino empezó con la insulina y al poco tiempo se quedó ciego. Yo no quiero eso.',re:/ciego|ceguera|vista|ojos/,relief:'Ah, entonces lo que daña la vista es el azúcar alto, no la insulina. Eso no sabía.'},
- {id:'siempre',say:'Dicen que cuando uno empieza con la insulina ya no la deja nunca, que es lo último que le ponen a uno.',re:/para siempre|toda la vida|ultimo recurso|no es lo ultimo|se puede (quitar|retirar|bajar|suspender)|dependencia/,relief:'Bueno, si es para controlarme mejor y no porque ya esté en lo último, me quedo más tranquilo.'},
- {id:'aguja',say:'La verdad me dan mucho miedo las agujas. Solo de pensar en pincharme todos los días...',re:/aguja|delgad|pequen|chiquit|casi no duele|no duele|duele poco|pinchazo|jeringa/,relief:'Si la aguja es así de chiquita, creo que sí me animo.'},
- {id:'rinon',say:'Me han dicho que la insulina daña los riñones. Una tía mía terminó en diálisis después de la insulina.',re:/rinon|rinones|dialisis/,relief:'Ah, entonces lo que daña los riñones es el azúcar descontrolado, no la insulina. Ya entiendo.'}
-];
-const SHIRTS=['#2f6fb0','#b5473a','#6b4f9e','#1f7a5c','#c9822b'];
+const STEPS=['Reporte','Orden inicial','Control','Paso a subcutánea','Retroalimentación'];
+const NAMES={m:['Segundo Quishpe','Luis Andrango','Marco Tapia','Galo Moreno','Fernando Ruiz','Jorge Paredes'],f:['Rosa Chicaiza','Martha Cevallos','Gloria Pilco','Carmen Yépez','Inés Guamán','Lucía Benítez']};
+const DILS=[{u:100,ml:100},{u:50,ml:250},{u:100,ml:250},{u:50,ml:100}];
 
-const KEYS=[
- {id:'meds',l:'Medicamentos y dosis',why:'Confirmar fármacos y dosis muestra que los orales ya están en dosis máximas.'},
- {id:'adh',l:'Adherencia',why:'Antes de culpar al fármaco hay que descartar que no se lo tome.'},
- {id:'sint',l:'Síntomas de hiperglucemia',why:'Pérdida de peso o cetosis cambiarían el esquema a basal-bolo.'},
- {id:'hipo',l:'Hipoglucemias previas',why:'Las hipoglucemias previas obligan a suspender la sulfonilurea y a empezar con dosis baja.'},
- {id:'dieta',l:'Alimentación y horarios',why:'Los horarios de comida definen el riesgo de hipoglucemia y la hora de la insulina.'},
- {id:'ejer',l:'Actividad física',why:'La actividad física cambia la sensibilidad a la insulina y el riesgo de hipoglucemia.'},
- {id:'comorb',l:'Otras enfermedades y riñón',why:'La función renal define la dosis de metformina y aumenta el riesgo de hipoglucemia.'},
- {id:'temor',l:'Creencias y temores',why:'Las creencias sobre la insulina son la principal barrera para aceptarla.'},
- {id:'rutina',l:'Rutina y hora de dormir',why:'La hora a la que duerme define cuándo aplicar la NPH nocturna.'},
- {id:'gluco',l:'Automonitoreo',why:'Sin glucómetro no se puede ajustar la dosis en casa.'}
-];
-
-/* ---------- caso aleatorio reproducible ---------- */
+/* ---------- caso reproducible ---------- */
 function rng(seed){let h=1779033703^seed.length;for(const c of seed){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}let a=h>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function egfrOf(scr,age,fem){const k=fem?.7:.9,a=fem?-.241:-.302;return 142*Math.min(scr/k,1)**a*Math.max(scr/k,1)**-1.2*.9938**age*(fem?1.012:1)}
-function scrFor(t,age,fem){let best=1,bd=1e9;for(let s=.5;s<=3;s+=.01){const d=Math.abs(egfrOf(s,age,fem)-t);if(d<bd){bd=d;best=s}}return Math.round(best*100)/100}
 function randCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=A[Math.floor(Math.random()*A.length)];return s}
-
 function makeCase(code){
  const r=rng(code),pick=a=>a[Math.floor(r()*a.length)],int=(a,b)=>a+Math.floor(r()*(b-a+1));
- const fem=r()<.5,sx=fem?'f':'m';
- const age=int(50,72),kg=int(fem?58:66,fem?88:98),cm=int(fem?148:158,fem?162:175);
- const years=int(6,15),job=pick(JOBS),fear=pick(FEARS);
- const a1c=int(90,99)/10,fpg=int(170,240),ppg=fpg+int(50,80);
- const lowRenal=r()<.3,target=lowRenal?int(36,44):int(62,95);
- const scr=scrFor(target,age,fem),egfr=Math.round(egfrOf(scr,age,fem));
- const hypo=r()<.3,gluco=r()<.6,shirt=pick(SHIRTS);
- const family=fem?pick(['mi esposo','mi hija y mis dos nietos','mi esposo y mi hijo menor']):pick(['mi esposa','mi esposa y mi hija','mi hijo y su familia']);
- const pa=`${int(126,142)}/${int(78,88)}`;
- const risk=[age>=65?`edad de ${age} años`:null,egfr<45?`TFGe de ${egfr}`:null,hypo?'hipoglucemias previas':null].filter(Boolean);
- const fRef=risk.length?.1:.2,ref=Math.round(fRef*kg),Y=ref+6;
- return {code,fem,sx,name:pick(NAMES[sx]),age,kg,cm,bmi:kg/((cm/100)**2),years,job,fear,a1c,fpg,ppg,scr,egfr,hypo,gluco,shirt,family,pa,risk,
-  doseLo:Math.round(.1*kg),doseHi:Math.round(.2*kg),doseRiskHi:Math.round(.15*kg),ref,Y,newLo:Math.round(Y*.8),newHi:Math.round(Y*.9)};
+ const cad=r()<.5,fem=r()<.5;
+ const age=cad?int(42,64):int(62,84),kg=int(fem?52:60,fem?86:96),years=int(5,16);
+ const glu=cad?int(360,560):int(680,980);
+ const kr=r(),k=kr<.3?int(30,34)/10:kr<.8?int(35,49)/10:int(50,57)/10;
+ const na=cad?int(130,137):int(142,154);
+ const dil=pick(DILS),conc=dil.u/dil.ml,fac=cad?.1:.05,uh=r1(fac*kg);
+ const fast=r()<.5,g1=glu-(fast?int(130,170):int(55,85));
+ const frail=age>=75,tLo=frail?.25:.5,tHi=frail?.35:.6;
+ return {code,cad,fem,name:pick(NAMES[fem?'f':'m']),age,kg,years,frail,glu,k,na,
+  ph:cad?int(705,724)/100:int(732,740)/100,hco3:cad?int(8,15):int(19,25),bohb:cad?int(40,68)/10:int(4,12)/10,
+  ket:cad?'+++ (positivas)':pick(['negativas','+ (trazas)']),cr:int(12,22)/10,osm:Math.round(2*na+glu/18),
+  gcs:cad?15:int(11,14),pa:`${int(92,116)}/${int(54,70)}`,fc:int(104,124),fr:cad?int(24,30):int(18,22),temp:int(372,386)/10,sat:int(92,97),diur:int(25,60),
+  cause:pick(['una infección de vías urinarias','una neumonía','que dejó de tomar la medicación hace una semana']),
+  dil,conc,fac,uh,mlh:r1(uh/conc),
+  hrs:int(5,8),g2:int(228,246),ph2:int(722,728)/100,hco2:int(14,16),uh2:r1(.05*kg),mlh2:r1(r1(.05*kg)/conc),
+  fast,g1,drop:glu-g1,
+  tLo,tHi,tRef:frail?.3:.5,osm3:int(288,298),g3:int(170,230),ph3:int(732,738)/100,hco3b:int(19,22)};
 }
 
 let C,S;
+const fresh=()=>({phase:1,started:false,log:[],asked:{},rev:{},o1:{},o2:{},o3:{},given:{},warn:{},warnIgnored:0,warned:0,done:false});
 const g=(m,f)=>C.fem?f:m;
-function fresh(){return {phase:1,log:[],m:{conf:40,anx:55,und:50},keys:{},fearVoiced:false,fearDone:false,jar:{},ind:{},indNote:{},prompted:{},teach:false,emp:0,dec:{just:[]},calc:{},done:false,n5:0}}
 
-/* ---------- entrevista ---------- */
-const ASK_OPINION=/que piensa|que opina|que sabe|miedo|temor|preocup|como se siente con|que le parece|ha escuchado|ha oido|le han dicho|duda/;
-const INTENTS=[
- {re:/^(hola|buen(os|as)|que tal|mucho gusto)|soy (el|la) (doctor|doctora|estudiante|medico|interno)|me llamo|mi nombre es/,say:()=>`Buenos días. Yo soy ${C.name}, mucho gusto.`},
- {re:/como se llama|su nombre/,say:()=>`Me llamo ${C.name}.`},
- {re:/cuantos anos tiene|su edad|que edad/,say:()=>`Tengo ${C.age} años.`},
- {re:/motivo|que le trae|por que (viene|vino)|en que (le )?(puedo|podemos) ayudar|que le pasa|como se (siente|ha sentido)|como ha estado|como esta usted|como le va/,say:()=>`Vengo a control. Me hice los exámenes y en el centro de salud me dijeron que el azúcar sigue alta, aunque me tomo las pastillas.`},
- {k:'meds',re:/medicament|medicinas|pastilla|tableta|que toma|toma algo|tratamiento|metformina|gliclazida|glicazida|remedio/,say:()=>`Tomo metformina de 1000, una en el desayuno y otra en la merienda, y la gliclazida de 60, dos juntas en el desayuno. Para la presión tomo losartán de 50.`},
- {k:'adh',re:/olvid|se (las|los) toma|toma (bien|todos los dias|a diario|siempre)|cumple|deja de tomar|deja de tomarlas|salta|regularidad|todos los dias/,say:()=>`Sí me las tomo todos los días. Uno que otro día se me pasa la de la noche, pero casi nunca.`},
- {k:'sint',re:/sintoma|\bsed\b|orina|\bbano|\bvista|vision|borros|cansan|cansad|bajado de peso|perdido peso|adelgaz|hormigue|molestia|siente algo/,say:()=>`Paso con harta sed y me levanto dos o tres veces en la noche a orinar. A veces se me nubla un poco la vista. Peso no he bajado, más bien sigo igual.`},
- {k:'hipo',re:/hipogluc|bajon|baja(do)? (el |de )?azucar|azucar baja|tembl|sudor|mareo|desmay/,say:()=>C.hypo?`Sí, este mes me dio dos veces temblor y sudor frío cuando me atrasé con el almuerzo. Me comí un caramelo y se me pasó.`:`No, eso nunca me ha pasado. Más bien siempre la tengo alta.`},
- {k:'dieta',re:/\bcome\b|\bcomer\b|comida|aliment|dieta|desayun|almuerz|merienda|cena|arroz|pan\b|dulce|fruta|cola\b|gaseosa|harina/,say:()=>`Trato de cuidarme, pero el arroz y el pan no me faltan. Desayuno a las 7, almuerzo a la 1 y meriendo a las 7 de la noche. Las colas ya casi no tomo.`},
- {k:'ejer',re:/ejercicio|camina|deporte|actividad fisica|se mueve|gimnasio/,say:()=>C.job.ej},
- {k:'comorb',re:/otra(s)? enfermedad|presion|hipertens|corazon|rinon|colesterol|antecedent|alergi|operac|cirugia|enfermedades/,say:()=>`Tengo la presión alta, me controlo con losartán. Alergias ninguna.`+(C.egfr<45?' El médico anterior me dijo que los riñones ya estaban un poquito cansados.':' De los riñones nadie me ha dicho nada.')},
- {k:'temor',re:/insulina|inyecc|pinchaz|aguja|miedo|temor|preocupa|que piensa|que opina/,say:t=>{S.fearVoiced=true;return (ASK_OPINION.test(t)?'Ay... la verdad sí me preocupa. ':'¿Insulina? Ay, no... ')+C.fear.say}},
- {k:'rutina',re:/trabaj|ocupacion|a que se dedica|horario|rutina|a que hora (se )?(duerme|acuesta|levanta)|dormir|duerme|acuesta/,say:()=>`Soy ${C.fem?C.job.f:C.job.m}. Me levanto a las ${C.job.up} y me acuesto a eso de las ${C.job.sleep}.`},
- {k:'gluco',re:/glucometr|se mide|medirse|en casa|aparato|tirilla|automonitor|controla el azucar/,say:()=>C.gluco?`Sí, tengo un glucómetro que me dieron en el centro de salud. En ayunas me sale entre ${C.fpg-20} y ${C.fpg+25}.`:`No tengo aparato. Solo me hago los exámenes cada tres meses en el centro de salud.`},
- {re:/vive con|familia|vive solo|vive sola|esposa|esposo|hijo|hija|refrigera|refri|nevera|quien le ayuda|apoyo/,say:()=>`Vivo con ${C.family}. En la casa sí hay refrigeradora.`},
- {re:/fuma|cigarr|tabaco|alcohol|trago|bebe|cerveza/,say:()=>`No fumo. Un traguito solo en las fiestas.`},
- {re:/examen|resultado|laboratorio|hemoglobina|a1c|creatinina|analisis/,say:()=>`Aquí le traigo los exámenes. Me dijeron que la hemoglobina glicosilada salió en ${fmt(C.a1c)}.`,labs:true},
- {re:/algo mas|alguna (otra )?(duda|pregunta)|quiere agregar|quiere preguntar/,say:()=>`No, solo quiero saber qué me va a mandar, porque así no puedo seguir.`}
+/* ---------- hoja de emergencia ---------- */
+const SHEET=[
+ ['edad','Edad',()=>`${C.age} años`],['antec','Antecedentes',()=>`DM2 hace ${C.years} años · metformina + gliclazida`],
+ ['peso','Peso',()=>`${C.kg} kg`],['pa','Presión arterial',()=>`${C.pa} mmHg`],['fc','Frecuencia cardiaca',()=>`${C.fc} lpm`,1],['fr','Frecuencia respiratoria',()=>`${C.fr} rpm`,()=>C.cad],['temp','Temperatura',()=>`${fmt(C.temp)} °C`],
+ ['gcs','Glasgow',()=>`${C.gcs}/15`,()=>C.gcs<15],['glu','Glucosa',()=>`${C.glu} mg/dL`,1],['cetu','Cetonas en orina',()=>C.ket,()=>C.cad],
+ ['ph','pH venoso',()=>fmt(C.ph,2),()=>C.ph<7.3],['hco3','Bicarbonato',()=>`${C.hco3} mmol/L`,()=>C.hco3<18],['bohb','β-hidroxibutirato',()=>`${fmt(C.bohb)} mmol/L`,()=>C.bohb>=3],
+ ['na','Sodio',()=>`${C.na} mEq/L`,()=>C.na>145],['k','Potasio',()=>`${fmt(C.k)} mEq/L`,()=>C.k<3.5||C.k>=5],['cr','Creatinina',()=>`${fmt(C.cr)} mg/dL`,1],
+ ['via','Accesos venosos',()=>'2 vías periféricas'],['dil','Insulina preparada',()=>`${C.dil.u} U en ${C.dil.ml} mL SS 0,9 %`],['liq','Líquidos',()=>'1 L SS 0,9 % en la 1.ª hora'],['causa','Desencadenante',()=>C.cause.replace(/^que /,'')]
 ];
-function interview(t,raw){
- const hits=INTENTS.filter(i=>i.re.test(t));
- if(hits.some(i=>i.k==='temor')&&!ASK_OPINION.test(t)&&/insulina/.test(t)){S.m.anx+=12;S.m.conf-=4}
- let out=hits.slice(0,3).map(i=>{if(i.k)S.keys[i.k]=1;if(i.labs)S.labs=1;return i.say(t)});
- if(hits.some(i=>i.labs))out.push('(Los resultados están en el paso 2, Resultados.)');
+
+/* ---------- enfermera: respuestas ---------- */
+const NI=[
+ {re:/peso|pesa|kilo|\bkg\b/,k:['peso'],say:()=>`Pesa ${C.kg} kilos, doctor. Lo pesamos al ingreso.`},
+ {re:/potasio|\bk\b|electrolit/,k:['k'],say:()=>`El potasio salió en ${fmt(C.k)}.`},
+ {re:/sodio|\bna\b|electrolit/,k:['na'],say:()=>`El sodio está en ${C.na}.`},
+ {re:/gasometr|\bph\b|bicarbonato|hco3|acidosis|gases/,k:['ph','hco3'],say:()=>`En la gasometría venosa el pH está en ${fmt(C.ph,2)} y el bicarbonato en ${C.hco3}.`},
+ {re:/ceton|beta|hidroxibut/,k:['bohb','cetu'],say:()=>`El betahidroxibutirato salió en ${fmt(C.bohb)} milimoles por litro. En orina las cetonas salieron ${C.ket.split(' (')[0]}.`},
+ {re:/creatinina|urea|rinon|renal/,k:['cr'],say:()=>`La creatinina está en ${fmt(C.cr)}.`},
+ {re:/osmol/,k:[],say:()=>'Osmolalidad medida no tenemos, doctor. Si quiere la calculamos con el sodio y la glucosa.'},
+ {re:/glucosa|glucemia|glicemia|azucar|glucometro/,k:['glu'],say:()=>C.cad?`La glucosa está en ${C.glu}.`:`El glucómetro marcaba HI; la glucosa sérica salió en ${C.glu}.`},
+ {re:/signos|presion|frecuencia|temperatura|saturacion|vitales|monitor/,k:['pa','fc','fr','temp'],say:()=>`Presión ${C.pa.replace('/',' sobre ')}, frecuencia cardiaca ${C.fc}, respiratoria ${C.fr}, temperatura ${fmt(C.temp)} y saturación ${C.sat} por ciento.`},
+ {re:/consciente|conciencia|glasgow|orientad|confus|despiert|neurolog/,k:['gcs'],say:()=>C.gcs<15?`Está somnoliento, Glasgow de ${C.gcs}.`:'Está despierto y orientado, Glasgow 15.'},
+ {re:/\bvia\b|\bvias\b|acceso|cateter|canaliz/,k:['via'],say:()=>'Tiene dos vías periféricas permeables, número 18.'},
+ {re:/prepar|dilu|bomba|concentr|infusion|insulina regular/,k:['dil'],say:()=>`La insulina regular ya está preparada: ${C.dil.u} unidades en ${C.dil.ml} mililitros de solución salina al 0,9 por ciento. Usted me dice a cuántos mililitros por hora pongo la bomba.`},
+ {re:/liquido|suero|solucion salina|hidrat/,k:['liq'],say:()=>'Ya le pasamos un litro de solución salina al 0,9 por ciento en la primera hora.'},
+ {re:/diuresis|cuanto (ha )?orinado|sonda/,k:[],say:()=>`Tiene sonda vesical; orinó unos ${C.diur} mililitros en la última hora.`},
+ {re:/medicament|que toma|tratamiento|metformina|gliclazida|glicazida|usa insulina|antecedent/,k:['antec'],say:()=>'Toma metformina de 1000 cada 12 horas y gliclazida de 120 al día. Insulina nunca ha usado.'},
+ {re:/alergi/,k:[],say:()=>'Alergias no refiere, doctor.'},
+ {re:/infecc|fiebre|causa|desencaden|por que se|foco/,k:['causa'],say:()=>`La familia cuenta ${C.cause}.`},
+ {re:/edad|cuantos anos/,k:['edad'],say:()=>`Tiene ${C.age} años.`},
+ {re:/gracias|perfecto|listo|muy bien|ok\b|vale\b/,k:[],say:()=>'Ya, doctor. Aquí estoy para lo que necesite.'}
+];
+function report(){
+ const p=C.cad?`Llegó por vómito, dolor abdominal y mucha sed desde hace dos días.`:`Llegó por somnolencia y confusión desde ayer. La familia dice que orinaba mucho y casi no tomaba agua.`;
+ const glu=C.cad?`El glucómetro marcó ${C.glu} y las cetonas en orina salieron positivas, tres cruces.`:`El glucómetro marcaba HI, así que mandamos glucosa sérica: salió ${C.glu}. Cetonas en orina ${C.ket.split(' (')[0]}.`;
+ ['edad','antec','pa','fc','fr','temp','glu','cetu','liq'].concat(C.cad?[]:['gcs']).forEach(k=>S.rev[k]=1);
+ return `Doctor, buenas noches. Le reporto al paciente de la cama 3: ${g('don','doña')} ${C.name}, de ${C.age} años, diabétic${g('o','a')} tipo 2 desde hace ${C.years} años; toma metformina y gliclazida. ${p} ${C.frail?g('Es un adulto mayor frágil','Es una adulta mayor frágil')+', camina con andador. ':''}Ingresó con presión de ${C.pa.replace('/',' sobre ')}, frecuencia cardiaca de ${C.fc}${C.cad?`, respira rápido y profundo, ${C.fr} por minuto`:''} y temperatura de ${fmt(C.temp)}.${C.cad?'':` Glasgow de ${C.gcs}.`} ${glu} Ya le pasamos un litro de solución salina en la primera hora. Los exámenes de sangre ya salieron; lo que necesite me pregunta.`;
+}
+function nurse(t){
+ const hits=NI.filter(i=>i.re.test(t));
+ if(!hits.length)return 'Disculpe, doctor, no le entendí. ¿Qué dato necesita?';
+ const out=[];
+ for(const i of hits.slice(0,4)){i.k.forEach(k=>{S.rev[k]=1;S.asked[k]=1});const s=i.say();if(!out.includes(s))out.push(s)}
+ if(/osmol/.test(t))S.asked.osm=1;
  return out.join(' ');
 }
 
-/* ---------- comunicación ---------- */
-const JARGON=[[/hipogluc/,'¿Hipo... qué? ¿Qué es eso de hipoglucemia?'],[/subcutane/,'¿Subcutánea? ¿Eso qué quiere decir?'],[/titul/,'¿Titular? No le entiendo eso.'],[/hba1c|hemoglobina glicosilada|glicada/,'¿Esa hemoglobina qué es? Nunca me la han explicado.'],[/\bbasal\b/,'¿Basal? ¿Qué es basal?'],[/\bnph\b/,'¿N-P-qué? ¿Así se llama la insulina?'],[/filtrado|\btfg\b|tfge/,'¿Filtrado de qué?']];
-const PLAIN=/es decir|o sea|significa|quiere decir|que es cuando|cuando el azucar|baja de azucar|azucar baja|debajo de la piel|bajo la piel|de accion lenta|dura todo el dia/;
-function comm(t){
- const r={pre:'',post:''};
- if(/entiendo|comprendo|no se preocupe|tranquil|es normal|es comun|lo acompan|la acompan|vamos a|juntos|gracias por|le agradezco|que bueno|muy bien|lo felicito|la felicito/.test(t)&&S.emp<5){S.emp++;S.m.conf+=6;S.m.anx-=5}
- if(/(tiene|alguna) (duda|pregunta)|me (puede|podria) (repetir|decir|contar)|con sus (propias )?palabras|quedo claro|me explico bien|entendio|comprendio/.test(t)){S.m.und+=5;S.m.conf+=3}
- if(/culpa|no se cuida|no hace caso|desobedien|por su culpa|irresponsable/.test(t)){S.m.conf-=12;S.m.anx+=6;r.pre='Bueno... yo sí trato de cuidarme. ';}
- if(!PLAIN.test(t))for(const [re,q] of JARGON){if(re.test(t)){const k=re.source;if(!S.jar[k]){S.jar[k]=1;S.m.und-=7;r.pre+=q+' ';}break}}
- if(!S.fearDone&&C.fear.re.test(t)&&(S.fearVoiced||S.phase===5)){S.fearDone=true;S.m.anx-=20;S.m.conf+=10;r.post=C.fear.relief}
- for(const k of ['conf','anx','und'])S.m[k]=clamp(S.m[k],0,100);
- return r;
+/* ---------- formularios de orden ---------- */
+const F={
+ o1:[
+  {id:'dx',l:'Diagnóstico',t:'sel',o:[['CAD','Cetoacidosis diabética'],['EHH','Estado hiperglucémico hiperosmolar'],['HSC','Hiperglucemia sin crisis']]},
+  {id:'ins',l:'Insulina para la bomba',t:'sel',o:[['reg','Insulina regular (cristalina)'],['nph','Insulina NPH'],['gla','Insulina glargina']]},
+  {id:'ini',l:'¿Inicia la insulina ahora?',t:'sel',o:[['si','Sí, iniciar ahora'],['no','No, primero reponer potasio']]},
+  {id:'bolo',l:'Bolo IV de insulina',t:'sel',o:[['no','Sin bolo'],['si','Bolo de 0,1 U/kg']]},
+  {id:'uh',l:'Dosis de la infusión (U/h)',t:'num',s:'Si difieres la insulina, escribe la dosis con la que iniciarás.'},
+  {id:'ml',l:'Velocidad de la bomba (mL/h)',t:'num'},
+  {id:'kcl',l:'Potasio',t:'sel',o:[['no','No añadir potasio; control en 2 h'],['add','Añadir 20–30 mEq de KCl por litro de solución'],['dif','Reponer KCl a 10 mEq/h y diferir la insulina']]},
+  {id:'ado',l:'Metformina y gliclazida',t:'sel',o:[['cont','Continuar ambas'],['susp','Suspender ambas'],['met','Suspender solo la metformina']]}
+ ],
+ o2cad:[
+  {id:'uh',l:'Nueva dosis de la infusión (U/h)',t:'num'},
+  {id:'ml',l:'Nueva velocidad de la bomba (mL/h)',t:'num'},
+  {id:'dex',l:'Dextrosa',t:'sel',o:[['si','Añadir dextrosa al 5–10 %'],['no','No añadir dextrosa']]},
+  {id:'hasta',l:'¿Hasta cuándo mantiene la infusión?',t:'sel',o:[['g200','Hasta que la glucosa baje de 200 mg/dL'],['res','Hasta que se resuelva la cetoacidosis'],['24h','24 horas fijas']]}
+ ],
+ o2ehh:[
+  {id:'desc',l:'Descenso de la glucosa (mg/dL por hora)',t:'num'},
+  {id:'seg',l:'¿El descenso es seguro?',t:'sel',o:[['si','Sí, dentro de lo esperado'],['no','No, es demasiado rápido']]},
+  {id:'cond',l:'Conducta con la infusión',t:'sel',o:[['mant','Mantener la misma velocidad'],['red','Reducir la velocidad'],['aum','Aumentar la velocidad']]},
+  {id:'dex',l:'Cuando la glucosa baje de 250 mg/dL',t:'sel',o:[['si','Añadir dextrosa al 5–10 %'],['no','Suspender la insulina']]}
+ ],
+ o3:[
+  {id:'fac',l:'Dosis total diaria (U/kg/día)',t:'num'},
+  {id:'tdd',l:'Dosis total diaria (U/día)',t:'num'},
+  {id:'bas',l:'Insulina basal (U/día)',t:'num',s:'NPH o glargina'},
+  {id:'pre',l:'Insulina regular antes de cada comida (U)',t:'num'},
+  {id:'cuando',l:'¿Cuándo aplica la primera dosis basal?',t:'sel',o:[['al','Al suspender la bomba'],['antes','1–2 horas antes de suspender la bomba'],['desp','6 horas después de suspender la bomba']]}
+ ]
+};
+const formKey=()=>S.phase===2?'o1':S.phase===3?(C.cad?'o2cad':'o2ehh'):'o3';
+const store=()=>S.phase===2?S.o1:S.phase===3?S.o2:S.o3;
+function renderForm(){
+ const p=S.phase,fk=formKey(),st=store();
+ $('#oTitle').textContent=['','','Orden inicial','Control',"Paso a subcutánea"][p];
+ $('#oHint').textContent=p===2?'Decide y calcula. La enfermera repetirá tu orden antes de cumplirla.':p===3?'La enfermera te reporta la evolución. Ajusta la orden.':'El paciente mejoró. Calcula el esquema subcutáneo.';
+ $('#oBox').innerHTML=p===2?`<div class="box">Insulina preparada: ${S.rev.dil?`<b>${C.dil.u} U en ${C.dil.ml} mL</b> de SS 0,9 %`:'pregúntale a la enfermera cómo está preparada'} · Peso: ${S.rev.peso?`<b>${C.kg} kg</b>`:'pregúntale a la enfermera'}</div>`:'';
+ $('#oForm').innerHTML=F[fk].map(f=>`<div class="f"><label for="f_${f.id}">${f.l}</label>${f.t==='sel'?`<select id="f_${f.id}" data-k="${f.id}"><option value="">Elegir</option>${f.o.map(o=>`<option value="${o[0]}" ${st[f.id]===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:`<input id="f_${f.id}" data-k="${f.id}" type="number" inputmode="decimal" step="any" min="0" value="${esc(st[f.id]??'')}">`}${f.s?`<small>${f.s}</small>`:''}</div>`).join('');
 }
 
-/* ---------- indicaciones ---------- */
-const TOP=[
- {id:'dosis',l:'Dosis',re:/\d+\s*(unidades|u\b|ui\b)|unidades/,q:'¿Cuántas unidades me pongo?'},
- {id:'hora',l:'Hora',re:/noche|dormir|acost|las 22|las 21|manana|ayunas|levant/,q:'¿Y a qué hora me la pongo?'},
- {id:'sitio',l:'Sitio y técnica',re:/abdomen|barriga|ombligo|panza|muslo|pierna|brazo|nalga|pliegue|subcutan|debajo de la piel|bajo la piel|pellizc|90 grados|noventa grados/,q:'¿Y dónde me la pongo? ¿En la vena?'},
- {id:'rotar',l:'Rotación',re:/\brot|cambi\w* (de |el )?(sitio|lugar)|distint\w* (sitio|lugar)|mismo (sitio|lugar)|diferente(s)? (sitio|lugar)/,q:'¿Me la pongo siempre en el mismo lugar?'},
- {id:'auto',l:'Automonitoreo',re:/glucometr|medir|mida|midase|medirse|glucosa en ayunas|azucar en ayunas|anot|apunt|registr|cuaderno/,q:'¿Y cómo voy a saber si me está funcionando?'},
- {id:'titul',l:'Ajuste de dosis',re:/\b(2|dos) unidades|cada (3|tres) dias|subir|suba|aument|ajust/,q:'¿Siempre me voy a poner la misma cantidad?'},
- {id:'hsint',l:'Síntomas de hipoglucemia',re:/tembl|sudor|mareo|palpit|hambre|confus|debilidad|bajon|baja de azucar|azucar baja|baje el azucar|baja el azucar/,q:'¿Y si me baja mucho el azúcar? ¿Cómo me doy cuenta?'},
- {id:'hman',l:'Qué hacer en hipoglucemia',re:/15 gramos|quince gramos|jugo|azucar en agua|cucharad|caramelo|\bcola\b|gaseosa|regla|15 minutos|quince minutos|algo dulce/,q:'¿Y qué hago si me pasa eso?'},
- {id:'cons',l:'Conservación',re:/refri|nevera|frio|congel|heladera|temperatura|guard/,q:'¿Y el frasco cómo lo guardo?'},
- {id:'past',l:'Pastillas',re:/metformina|gliclazida|glicazida|pastilla|tableta/,q:'¿Y las pastillas las sigo tomando?'}
-];
-const ACK={dosis:n=>n?`${n} unidades. Ya, lo voy a anotar.`:'Ya, las unidades que me dice.',hora:b=>b===0?'En la mañana, ya.':'En la noche, antes de dormir. Ya.',sitio:()=>'Debajo de la piel, donde me indica. Ya.',rotar:()=>'Ir cambiando de lugar, ya entendí.',auto:()=>'Me mido y lo anoto, ya.',titul:()=>'Entonces voy subiendo de a poquito según cómo amanezca el azúcar.',hsint:()=>C.hypo?'Ah, como eso que me pasó con el almuerzo. Ya sé cómo es.':'Ya, me voy a fijar en eso.',hman:()=>'Algo dulce y me vuelvo a medir. Ya.',cons:()=>'En la refrigeradora pero no en el congelador. Ya.',past:()=>'Ah, ya, lo de las pastillas.'};
-function indic(t,raw){
- S.n5++;
- const nu=TOP.filter(x=>!S.ind[x.id]&&x.re.test(t));
- let out=[],added=0;
- for(const x of nu){
-  let pts=S.prompted[x.id]?1:2,extra;
-  if(x.id==='dosis'){let n=null;
-   for(const m of t.matchAll(/(\d+)\s*(?:unidades|u\b|ui\b)/g)){const after=t.slice(m.index+m[0].length,m.index+m[0].length+8),before=t.slice(Math.max(0,m.index-14),m.index);if(/^\s*cada\s+(\d+|dos|tres|cuatro|cinco|siete)\s*dias|^\s*cada\s+semana/.test(t.slice(m.index+m[0].length,m.index+m[0].length+22))||/(sub|aument|baj|reduc)\w*\s*$/.test(before))continue;n=+m[1];break}
-   if(n==null&&/\d+\s*(unidades|u\b|ui\b)/.test(t))continue;
-   extra=n;
-   if(n==null){pts=Math.min(pts,1);S.indNote.dosis='Mencionó unidades sin decir la cantidad.'}
-   else if(n<C.doseLo||n>C.doseHi){pts=Math.min(pts,1);S.indNote.dosis=`Le indicó ${n} U, fuera del rango de inicio (${C.doseLo}–${C.doseHi} U).`}
-   S.saidDose=n}
-  if(x.id==='hora'&&!/noche|dormir|acost|las 22|las 21/.test(t)){pts=Math.min(pts,1);S.indNote.hora='La NPH una vez al día se aplica antes de dormir.';extra=0}
-  S.ind[x.id]=pts;added++;out.push(ACK[x.id](extra));
+/* ---------- mensajes de etapa ---------- */
+function stageMsg(p){
+ if(p===3){if(C.cad)return `Doctor, ya van ${C.hrs} horas de infusión. ${C.k<3.5?'El potasio ya subió a 3,9 y la insulina va corriendo. ':''}La glucosa capilar está en ${C.g2}, pero el pH sigue en ${fmt(C.ph2,2)} y el bicarbonato en ${C.hco2}. ¿Qué hacemos con la insulina?`;
+  return `Doctor, ${C.k<3.5?'el potasio ya subió a 3,9 y arrancamos la insulina. A':'a'} la hora de iniciar la infusión la glucosa bajó de ${C.glu} a ${C.g1}. ¿Sigo igual? ¿Y qué hago cuando baje de 250?`}
+ if(p===4)return C.cad?`Doctor, ya mejoró: pH ${fmt(C.ph3,2)}, bicarbonato ${C.hco3b} y betahidroxibutirato en 0,4. Está despierto y ya tolera la dieta. ¿Qué insulina subcutánea le dejo?`:`Doctor, ya está más despierto: la osmolalidad efectiva calculada está en ${C.osm3}, la glucosa en ${C.g3} y orina bien. Ya tolera la dieta. ¿Qué insulina subcutánea le dejo?`;
+ return '';
+}
+const label=(fk,id,v)=>{const f=F[fk].find(x=>x.id===id);return f&&f.o?(f.o.find(o=>o[0]===v)||['',''])[1]:v};
+function readBack(){
+ const p=S.phase,o=store(),fk=formKey();
+ if(p===2){
+  const kt={no:'sin potasio por ahora, con control en dos horas',add:'añadimos 20 a 30 miliequivalentes de cloruro de potasio por litro',dif:'reponemos cloruro de potasio a 10 miliequivalentes por hora'}[o.kcl];
+  const ado=o.ado==='susp'?'Suspendo la metformina y la gliclazida':o.ado==='met'?'Suspendo solo la metformina':'Dejo la metformina y la gliclazida';
+  const ins=o.ins==='reg'?'insulina regular':o.ins==='nph'?'insulina NPH':'insulina glargina';
+  if(o.ini==='no')return `Entendido, doctor. Repito: ${kt}, y cuando el potasio esté sobre 3,5 inicio ${ins} a ${fmt(num(o.uh))} unidades por hora, la bomba a ${fmt(num(o.ml))} mililitros por hora${o.bolo==='si'?', con bolo':''}. ${ado}. ¿Correcto?`;
+  return `Entendido, doctor. Repito: ${ins} en infusión a ${fmt(num(o.uh))} unidades por hora, la bomba a ${fmt(num(o.ml))} mililitros por hora, ${o.bolo==='si'?'con bolo de 0,1 unidades por kilo':'sin bolo'}; ${kt}. ${ado}. ¿Correcto?`;
  }
- const left=TOP.filter(x=>!S.ind[x.id]);
- const teach=/con sus (propias )?palabras|me (puede|podria) repetir|repitame|cuenteme como (se la va|lo va)|que entendio/.test(t);
- if(teach&&Object.keys(S.ind).length>=6&&!S.teach){S.teach=true;S.m.und+=12;
-  const bits=[];if(S.ind.dosis)bits.push(S.saidDose?`me pongo ${S.saidDose} unidades`:'me pongo las unidades que me dijo');if(S.ind.hora)bits.push('a la hora que me indicó');if(S.ind.sitio)bits.push('debajo de la piel');if(S.ind.rotar)bits.push('cambiando de lugar');if(S.ind.auto)bits.push('me mido el azúcar en ayunas y lo anoto');if(S.ind.titul)bits.push('voy subiendo la dosis como me explicó');if(S.ind.hman)bits.push('si me baja como algo dulce y me vuelvo a medir');if(S.ind.cons)bits.push('guardo el frasco en la refrigeradora');
-  out.push('A ver si entendí: '+bits.join(', ')+'.');
- } else if(!added){
-  if(left.length){const x=left[0];S.prompted[x.id]=1;out.push(x.q)}
-  else out.push('Creo que ya entendí todo. Muchas gracias.');
+ if(p===3){
+  if(C.cad)return `Ya, doctor: bajo la infusión a ${fmt(num(o.uh))} unidades por hora, la bomba a ${fmt(num(o.ml))} mililitros por hora, ${o.dex==='si'?'añado dextrosa':'sin dextrosa'}, y la mantengo ${o.hasta==='res'?'hasta que se resuelva la cetoacidosis':o.hasta==='g200'?'hasta que la glucosa baje de 200':'por 24 horas'}.`;
+  return `Ya, doctor: el descenso es de ${fmt(num(o.desc),0)} por hora; ${o.cond==='red'?'reduzco la velocidad':o.cond==='aum'?'aumento la velocidad':'la dejo igual'}. Y cuando baje de 250, ${o.dex==='si'?'añado dextrosa':'suspendo la insulina'}.`;
  }
- if(!left.length&&added)out.push('Creo que ya tengo todo claro.');
- return out.join(' ');
+ return `Ya, doctor: dosis total de ${fmt(num(o.tdd),0)} unidades al día; basal ${fmt(num(o.bas),0)} unidades y regular ${fmt(num(o.pre),0)} unidades antes de cada comida. La primera basal ${o.cuando==='antes'?'una o dos horas antes de apagar la bomba':o.cuando==='al'?'cuando apague la bomba':'seis horas después de apagar la bomba'}.`;
+}
+function warnings(){
+ if(S.phase!==2)return [];
+ const o=S.o1,w=[];
+ if(o.ins&&o.ins!=='reg')w.push(['ins',`Doctor, ¿${o.ins==='nph'?'la NPH':'la glargina'} por la vena? En la bomba siempre ponemos insulina regular.`]);
+ if(o.ini==='si'&&C.k<3.5)w.push(['k',`Doctor, una consulta antes de iniciar: el potasio está en ${fmt(C.k)}. ¿Igual arranco la insulina ahora?`]);
+ return w;
+}
+function give(){
+ const fk=formKey(),o=store();
+ const miss=F[fk].filter(f=>o[f.id]===undefined||o[f.id]==='');
+ if(miss.length){say(`Doctor, me falta: ${miss.map(f=>f.l.toLowerCase().replace(/\s*\(.*\)/,'')).join(', ')}.`);return}
+ const w=warnings().filter(x=>!S.warn[x[0]]);
+ if(w.length){w.forEach(x=>S.warn[x[0]]=1);S.warned=1;say(w.map(x=>x[1]).join(' '));return}
+ const again=warnings();
+ if(again.length)S.warnIgnored=1;
+ S.given[S.phase]=1;
+ say((again.length?'Bueno, doctor, como usted indique. ':'')+readBack());
+ const next=S.phase+1;
+ if(next<=4&&!S.log.some(m=>m.stage===next)){S.phase=next;const m=stageMsg(next);S.log.push({w:'enf',t:m,stage:next});speak(m)}
+ else if(S.phase===4){S.log.push({w:'sys',t:'Caso completo. Revisa tu retroalimentación.'})}
+ save();render();
 }
 
-/* ---------- mensajes ---------- */
-function add(who,text){S.log.push({w:who,t:text})}
+/* ---------- chat ---------- */
+function say(t){S.log.push({w:'enf',t});speak(t);save();render()}
 function send(raw){
- raw=raw.trim();if(!raw||S.phase===6)return;
- add('est',raw);
- const t=norm(raw);
- const c=comm(t);
- let body=S.phase===5?indic(t,raw):(c.post?'':interview(t,raw));
- if(!body&&!c.post)body=c.pre?'':(S.emp?'Gracias. La verdad sí ando '+g('un poco preocupado','un poco preocupada')+'.':'Disculpe, no le entendí bien. ¿Me lo puede preguntar de otra forma?');
- const reply=[c.pre,body,c.post].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
- add('pac',reply);speak(reply);save();render();
+ raw=raw.trim();if(!raw||S.phase===5)return;
+ if(!S.started){start();}
+ hush();
+ S.log.push({w:'est',t:raw});
+ say(nurse(norm(raw)));
 }
+function start(){if(S.started)return;S.started=true;const t=report();S.log.push({w:'enf',t,stage:1});speak(t);save();render()}
 
 /* ---------- voz ---------- */
-function speak(t){if(!$('#voice').checked||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\(.*?\)/g,''));u.lang='es-ES';const v=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang));if(v)u.voice=v;u.pitch=C.fem?1.1:.8;speechSynthesis.speak(u)}catch(e){}}
+let voices=[],speaking=false;
+const PREF=/andrea|paola|dalia|paulina|sabina|helena|laura|elvira|ximena|camila|salome|female|mujer|lupe|penelope|monica/;
+function rank(v){const l=v.lang.toLowerCase().replace('_','-'),n=v.name.toLowerCase();let s=l==='es-ec'||/ecuador/.test(n)?0:['es-co','es-pe','es-419','es-us','es-mx','es-ve','es-bo','es-cl'].includes(l)?2:4;if(/natural|online/.test(n))s-=.5;if(PREF.test(n))s-=.3;return s}
+function loadVoices(){
+ if(!window.speechSynthesis)return;
+ voices=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)).sort((a,b)=>rank(a)-rank(b));
+ const sel=$('#voiceSel'),prev=sel.value||localGet('simins:voice');
+ sel.innerHTML=voices.map((v,i)=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">Voz predeterminada</option>';
+ if(prev&&voices.some(v=>v.name===prev))sel.value=prev;
+ const ec=voices.some(v=>rank(v)<1);
+ $('#voiceNote').textContent=ec?'Hay una voz de Ecuador disponible.':'Este navegador no tiene voz de Ecuador. En Microsoft Edge aparecen Andrea y Luis (español de Ecuador).';
+}
+let pending=0;
+function hush(){pending=0;speaking=false;if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}}
+function speak(t){
+ if(!$('#voiceOn').checked||!window.speechSynthesis)return;
+ try{
+  stopRec();
+  const v=voices.find(x=>x.name===$('#voiceSel').value)||voices[0];
+  const parts=(t.match(/[^.?!]+[.?!]*/g)||[t]).map(x=>x.trim()).filter(Boolean);
+  pending++;speaking=true;let fin=false;
+  parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='es-EC';u.rate=1.02;
+   if(i===parts.length-1){u.onend=u.onerror=()=>{if(fin)return;fin=true;pending=Math.max(0,pending-1);speaking=pending>0;if(!speaking&&micOn)setTimeout(startRec,300)}}
+   speechSynthesis.speak(u)});
+ }catch(e){pending=0;speaking=false}
+}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,micOn=false;
 function note(t){$('#note').textContent=t}
+function micUI(){$('#mic').classList.toggle('on',micOn);$('#mic').setAttribute('aria-pressed',micOn);$('#mic').textContent=micOn?(rec?'Escuchando… (cerrar)':'Micrófono abierto (cerrar)'):'Hablar'}
+function stopRec(){if(rec){try{rec.abort()}catch(e){}rec=null}}
+function startRec(){
+ if(!SR||!micOn||speaking||rec)return;
+ try{rec=new SR();rec.lang='es-EC';rec.interimResults=false;rec.continuous=false;
+  rec.onresult=e=>{const tx=e.results[0][0].transcript;if(tx.trim())send(tx)};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){micOn=false;note('El micrófono está bloqueado aquí. En GitHub Pages, con Chrome o Edge, sí funciona.')}};
+  rec.onend=()=>{rec=null;micUI();if(micOn&&!speaking)setTimeout(startRec,250)};
+  rec.start();note('')}catch(e){rec=null}
+ micUI();
+}
 $('#mic').addEventListener('click',()=>{
- if(!SR){note('Este navegador no reconoce voz. Usa Chrome o escribe tu mensaje.');return}
- try{const r=new SR();r.lang='es-EC';r.interimResults=false;
-  r.onresult=e=>{const tx=e.results[0][0].transcript;note('');send(tx)};
-  r.onerror=e=>note(e.error==='not-allowed'||e.error==='service-not-allowed'?'El micrófono está bloqueado en esta vista. Abierto desde GitHub Pages en Chrome sí funciona; mientras tanto, escribe.':'No se pudo usar el micrófono ('+e.error+').');
-  r.onend=()=>$('#mic').classList.remove('on');
-  $('#mic').classList.add('on');r.start()}catch(e){note('No se pudo iniciar el micrófono aquí; escribe tu mensaje.')}
+ if(!SR){note('Este navegador no reconoce voz. Usa Chrome o Edge, o escribe.');return}
+ micOn=!micOn;if(micOn){if(!S.started)start();else startRec()}else stopRec();micUI();
 });
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}else{$('#voiceNote').textContent='Este navegador no puede leer en voz alta.'}
+$('#voiceSel').addEventListener('change',()=>localSet('simins:voice',$('#voiceSel').value));
 
 /* ---------- calificación ---------- */
-const JUST=['HbA1c sobre la meta pese a dos orales a dosis máximas','HbA1c mayor de 9 %','Presencia de cetoacidosis','Pérdida de peso marcada o síntomas catabólicos','Glucemia en ayunas mayor de 300 mg/dL'];
-const CONDUCTA=['Subir la dosis de gliclazida','Iniciar insulina basal y mantener metformina','Suspender los orales e iniciar insulina basal-bolo','Mantener el tratamiento y reforzar la dieta 3 meses más'];
-const METF=['Mantener la misma dosis (2000 mg/día)','Mantener con dosis reducida (máximo 1000 mg/día)','Suspender la metformina'];
-const GLIC=['Mantener la misma dosis','Reducir la dosis','Suspender la gliclazida'];
 function grade(){
- const it=[],P=(sec,l,pts,max,note)=>it.push({sec,l,pts,max,note,st:pts>=max?'ok':pts>0?'par':'no'});
- KEYS.forEach(k=>P('Entrevista',k.l,S.keys[k.id]?2:0,2,S.keys[k.id]?'':k.why));
- const d=S.dec,cx=C;
- P('Decisión','Conducta',d.con===1?5:0,5,`Con HbA1c de ${fmt(cx.a1c)} % pese a metformina y gliclazida en dosis máximas, se añade insulina basal. No hay síntomas catabólicos ni cetosis, así que no hace falta basal-bolo de entrada. En la guía ADA un agonista GLP-1 también es opción antes de la insulina si está disponible.`);
- const js=d.just||[],miss=[0,1].filter(i=>!js.includes(i)).length,wrong=js.filter(i=>i>1).length;
- P('Decisión','Justificación',Math.max(0,3-miss-2*wrong),3,'Justifican la insulina: HbA1c sobre la meta con dos orales en dosis máximas y HbA1c mayor de 9 %. No hay cetoacidosis, pérdida de peso ni glucemias sobre 300.');
- const mOk=cx.egfr>=45?0:1;
- P('Decisión','Metformina',d.met===mOk?6:0,6,cx.egfr>=45?`Se mantiene: baja la dosis de insulina necesaria y el aumento de peso. Con TFGe de ${cx.egfr} no necesita ajuste.`:`Con TFGe de ${cx.egfr} (entre 30 y 44) se mantiene con máximo 1000 mg/día. Se suspende por debajo de 30.`);
- const gp=d.gli===2?6:d.gli===1?(cx.hypo?3:6):0;
- P('Decisión','Gliclazida',gp,6,cx.hypo?'Ya tuvo hipoglucemias: al iniciar insulina conviene suspender la sulfonilurea.':'Al sumar insulina, la sulfonilurea aumenta el riesgo de hipoglucemia: se reduce o se suspende.');
- const c=S.calc,num=v=>v===''||v==null?NaN:+String(v).replace(',','.');
- P('Cálculo','Tipo de insulina',c.tipo==='nph'||c.tipo==='gla'?4:0,4,'Insulina basal: NPH (humana de acción intermedia), la de uso habitual en el sistema público. La glargina es igual de válida si está disponible. La regular es prandial, no basal.');
- const hOk=c.hora==='pm'||(c.tipo==='gla'&&c.hora==='am');
- P('Cálculo','Hora de aplicación',hOk?4:c.hora==='am'?1:0,4,'La NPH una vez al día va antes de dormir: cubre la producción de glucosa del hígado en la madrugada y baja la glucemia en ayunas.');
- const f=num(c.fac),fOk=f>=.1&&f<=.2;
- const fp=fOk?(cx.risk.length&&f>.15?3:5):0;
- P('Cálculo','Factor de inicio',fp,5,'Inicio: 10 U/día o 0,1–0,2 U/kg/día.'+(cx.risk.length?` Este paciente tiene riesgo de hipoglucemia (${cx.risk.join(', ')}): conviene empezar cerca de 0,1 U/kg.`:''));
- const dz=num(c.dosis),inR=dz>=cx.doseLo&&dz<=cx.doseHi;
- const dp=fOk&&Math.abs(dz-Math.round(f*cx.kg))<=1&&inR?6:inR?4:0;
- P('Cálculo','Dosis inicial',dp,6,`${cx.kg} kg × factor. Rango de inicio: ${cx.doseLo}–${cx.doseHi} U/día.`);
- const v=num(c.vol);
- P('Cálculo','Volumen',Number.isFinite(dz)&&Math.abs(v-dz/100)<=.006?4:0,4,`Con 100 UI/mL, volumen = unidades ÷ 100${Number.isFinite(dz)?` (${dz} U = ${fmt(dz/100,2)} mL)`:''}. En jeringa de insulina se carga directo en unidades.`);
- const inc=num(c.inc),ds=num(c.dias),incOk=inc>=2&&inc<=4,dOk=ds>=2&&ds<=4;
- P('Cálculo','Titulación',incOk&&dOk?4:incOk||dOk?2:0,4,'Subir 2 U cada 3 días hasta que la glucemia en ayunas llegue a la meta, sin hipoglucemia.');
- const lo=num(c.lo),hi=num(c.hi),mOk2=lo>=70&&lo<=100&&hi>=120&&hi<=140;
- P('Cálculo','Meta en ayunas',mOk2?3:(lo<hi&&hi<=180?1:0),3,'Meta habitual de glucemia en ayunas: 80–130 mg/dL (ADA), individualizada.');
- const nw=num(c.nw);
- P('Cálculo','Ajuste por hipoglucemia',nw>=cx.newLo&&nw<=cx.newHi?5:(nw<cx.Y&&nw>0?2:0),5,`Hipoglucemia sin causa clara: bajar 10–20 %. Con ${cx.Y} U queda en ${cx.newLo}–${cx.newHi} U.`);
- TOP.forEach(x=>{const p=S.ind[x.id]||0;P('Indicaciones',x.l,p,2,S.indNote[x.id]||(p===1?'Lo explicó solo cuando el paciente lo preguntó.':p?'':'No se lo explicó al paciente.'))});
- P('Comunicación','Abordó el temor del paciente',S.fearDone?2:0,2,`Temor del paciente: "${cx.fear.say}"`);
- const cm=S.m.conf>=60&&S.m.und>=60?3:S.m.conf>=50||S.m.und>=50?2:S.m.conf>=35?1:0;
- P('Comunicación','Confianza y comprensión al final',cm,3,`Confianza ${Math.round(S.m.conf)}, comprensión ${Math.round(S.m.und)}. Ayudan el lenguaje sencillo, la empatía y pedirle que repita con sus palabras.`);
+ const it=[],P=(sec,l,pts,max,note)=>it.push({sec,l,pts:Math.max(0,pts),max,note,st:pts>=max?'ok':pts>0?'par':'no'});
+ const A=S.asked;
+ P('Datos','Pidió el potasio antes de indicar',A.k?4:0,4,'La insulina mete potasio a la célula: con potasio bajo puede causar arritmias. Se pide antes de iniciarla.');
+ P('Datos','Pidió el peso',A.peso?2:0,2,'Toda la dosis se calcula por kilo de peso.');
+ P('Datos','Pidió la gasometría',A.ph||A.hco3?2:0,2,'El pH y el bicarbonato separan la cetoacidosis del estado hiperosmolar.');
+ P('Datos','Pidió cetonas o sodio/osmolalidad',A.bohb||A.na||A.osm?2:0,2,'Cetonemia y osmolalidad completan el diagnóstico de la crisis.');
+ const o=S.o1,K=C.k,uh=num(o.uh),ml=num(o.ml);
+ P('Orden inicial','Diagnóstico',o.dx===(C.cad?'CAD':'EHH')?5:0,5,C.cad?`Cetoacidosis: glucosa ≥200, β-hidroxibutirato ${fmt(C.bohb)} (≥3) y pH ${fmt(C.ph,2)} (<7,3).`:`Estado hiperosmolar: glucosa ${C.glu} (≥600), osmolalidad efectiva ≈ 2×${C.na} + ${C.glu}/18 = ${C.osm} (>300) y sin acidosis importante (pH ${fmt(C.ph,2)}).`);
+ P('Orden inicial','Insulina para la bomba',o.ins==='reg'?5:0,5,'Solo la insulina regular (cristalina) se usa por vía intravenosa. NPH y glargina son solo subcutáneas.');
+ P('Orden inicial','Momento de inicio',o.ini===(K<3.5?'no':'si')?6:0,6,K<3.5?`Potasio ${fmt(K)} (<3,5): primero se repone y se difiere la insulina.`:`Potasio ${fmt(K)} (≥3,5): se puede iniciar la insulina.`);
+ P('Orden inicial','Bolo',o.bolo==='no'?3:0,3,'El bolo de 0,1 U/kg solo se considera en cetoacidosis si se retrasa el acceso venoso. Aquí hay dos vías.');
+ const tolU=Math.max(.3,C.uh*.05);
+ P('Orden inicial','Dosis de la infusión',near(uh,C.uh,tolU)?8:0,8,`${fmt(C.fac,2)} U/kg/h × ${C.kg} kg = ${fmt(C.uh)} U/h.`);
+ const tolM=Math.max(.3,C.mlh*.05),own=Number.isFinite(uh)?uh/C.conc:NaN;
+ P('Orden inicial','Velocidad de la bomba',near(ml,C.mlh,tolM)?8:near(ml,own,Math.max(.3,own*.05))?4:0,8,`Concentración: ${C.dil.u} U ÷ ${C.dil.ml} mL = ${fmt(C.conc,1)} U/mL. Velocidad = U/h ÷ U/mL = ${fmt(C.uh)} ÷ ${fmt(C.conc,1)} = ${fmt(C.mlh)} mL/h.`);
+ const kc=K<3.5?'dif':K<5?'add':'no';
+ P('Orden inicial','Potasio',o.kcl===kc?6:0,6,K<3.5?'Con K <3,5: reponer a 10 mEq/h y diferir la insulina.':K<5?'Con K entre 3,5 y 5: añadir 20–30 mEq de KCl por litro para mantenerlo en 4–5.':'Con K ≥5: no añadir potasio y controlarlo a las 2 horas.');
+ P('Orden inicial','Antidiabéticos orales',o.ado==='susp'?4:o.ado==='met'?2:0,4,'En la crisis se suspenden: la metformina por riesgo de acidosis láctica con hipoperfusión y lesión renal, y la gliclazida porque la insulina reemplaza a los orales en el hospital.');
+ const b=S.o2;
+ if(C.cad){
+  P('Control','Nueva dosis',near(num(b.uh),C.uh2,Math.max(.3,C.uh2*.05))?5:0,5,`Glucosa <250: bajar a 0,05 U/kg/h = ${fmt(C.uh2)} U/h.`);
+  const own2=num(b.uh)/C.conc;
+  P('Control','Nueva velocidad',near(num(b.ml),C.mlh2,Math.max(.3,C.mlh2*.05))?5:near(num(b.ml),own2,Math.max(.3,own2*.05))?3:0,5,`${fmt(C.uh2)} U/h ÷ ${fmt(C.conc,1)} U/mL = ${fmt(C.mlh2)} mL/h.`);
+  P('Control','Dextrosa',b.dex==='si'?5:0,5,'Con glucosa <250 se añade dextrosa al 5–10 % para seguir con la insulina sin hipoglucemia.');
+  P('Control','Duración',b.hasta==='res'?5:0,5,'La insulina sigue hasta que se resuelve la cetoacidosis (cetonas <0,6 y pH ≥7,3 o bicarbonato ≥18), con la glucosa cerca de 200.');
+ } else {
+  P('Control','Descenso por hora',near(num(b.desc),C.drop,2)?5:0,5,`${C.glu} − ${C.g1} = ${C.drop} mg/dL en una hora.`);
+  P('Control','¿Es seguro?',b.seg===(C.drop>120?'no':'si')?5:0,5,'En el estado hiperosmolar la glucosa no debe bajar más de 90–120 mg/dL por hora, por riesgo de edema cerebral.');
+  P('Control','Conducta',b.cond===(C.drop>120?'red':'mant')?5:0,5,C.drop>120?'Descenso demasiado rápido: se reduce la velocidad de la infusión.':'Descenso adecuado: se mantiene la infusión.');
+  P('Control','Bajo 250 mg/dL',b.dex==='si'?5:0,5,'Al bajar de 250 se añade dextrosa al 5–10 %; no se suspende la insulina.');
+ }
+ const c=S.o3,fac=num(c.fac),tdd=num(c.tdd),bas=num(c.bas),pre=num(c.pre);
+ const fOk=fac>=C.tLo-.001&&fac<=C.tHi+.001;
+ P('Paso a subcutánea','Dosis por kilo',fOk?5:(fac>=.25&&fac<=.6?2:0),5,C.frail?'Paciente frágil (riesgo de hipoglucemia): cerca de 0,3 U/kg/día.':'Sin insulina previa: 0,5–0,6 U/kg/día.');
+ P('Paso a subcutánea','Dosis total',fOk&&near(tdd,fac*C.kg,1)?4:0,4,`Ejemplo: ${fmt(C.tRef)} × ${C.kg} kg = ${Math.round(C.tRef*C.kg)} U/día.`);
+ P('Paso a subcutánea','Basal',Number.isFinite(tdd)&&near(bas,tdd/2,Math.max(1,tdd*.1))?4:0,4,'La mitad de la dosis total como basal.');
+ P('Paso a subcutánea','Regular por comida',Number.isFinite(tdd)&&near(pre,(tdd-(Number.isFinite(bas)?bas:tdd/2))/3,1)?4:0,4,'La otra mitad repartida en tres comidas.');
+ P('Paso a subcutánea','Momento de la primera basal',c.cuando==='antes'?3:0,3,'La basal se aplica 1–2 horas antes de apagar la bomba, para que no quede el paciente sin insulina.');
+ P('Seguridad','Órdenes sin alertas de enfermería',S.warnIgnored?0:S.warned?3:5,5,S.warnIgnored?'La enfermera advirtió un error y se mantuvo la orden.':S.warned?'La enfermera tuvo que advertir un error antes de cumplir la orden.':'');
  return it;
 }
 
 /* ---------- render ---------- */
-function setFace(){
- const w=clamp((S.m.anx-S.m.conf)/100,-1,1),s=clamp((S.m.conf+S.m.und-2*S.m.anx)/120,-1,1);
- $('#b1').setAttribute('d',`M212 ${133+2*Math.max(-w,0)} L234 ${131-7*w}`);
- $('#b2').setAttribute('d',`M268 ${133+2*Math.max(-w,0)} L246 ${131-7*w}`);
- $('#mouth').setAttribute('d',`M226 174 Q240 ${174+12*s} 254 174`);
-}
-function emotion(){const m=S.m;if(m.anx>=65)return 'temor';if(m.und<40)return 'confusión';if(m.conf>=70&&m.anx<40)return 'confianza';if(m.anx>=45)return 'preocupación';return 'tranquilidad'}
-function paint(){
- const gray=C.age>=63,hc=gray?'#8d8a86':'#2b211c';
- $('#hair').setAttribute('fill',hc);$('#hairBack').setAttribute('fill',hc);
- for(const id of ['#b1','#b2'])$(id).setAttribute('stroke',gray?'#6d6a66':'#2b211c');
- $('#hair').setAttribute('d',C.fem?'M198 140 Q196 92 240 92 Q286 92 282 140 Q270 112 240 110 Q214 112 198 140Z':'M200 132 Q198 94 240 94 Q282 94 280 132 Q272 110 240 108 Q210 110 200 132Z');
- $('#hairBack').setAttribute('d',C.fem?'M196 120 Q186 200 206 222 L274 222 Q294 200 284 120Z':'');
- $('#body').setAttribute('fill',C.shirt);
+function renderSheet(){
+ $('#sheet').innerHTML=SHEET.map(([k,l,f,hi])=>{const on=S.rev[k];const h=typeof hi==='function'?hi():hi;return `<tr><td>${l}</td><td class="${on?(h?'hi':''):'no'}">${on?esc(f()):'—'}</td></tr>`}).join('');
+ const L=[];
+ if(S.given[2]){const o=S.o1;L.push(`${o.ini==='no'?'Diferir insulina; ':''}${label('o1','ins',o.ins).toLowerCase()} ${fmt(num(o.uh))} U/h = ${fmt(num(o.ml))} mL/h`,label('o1','kcl',o.kcl),label('o1','ado',o.ado))}
+ if(S.given[3]){const o=S.o2;L.push(C.cad?`Infusión a ${fmt(num(o.uh))} U/h = ${fmt(num(o.ml))} mL/h; ${label('o2cad','dex',o.dex).toLowerCase()}`:`Descenso ${fmt(num(o.desc),0)} mg/dL/h; ${label('o2ehh','cond',o.cond).toLowerCase()}`)}
+ if(S.given[4]){const o=S.o3;L.push(`Subcutánea: ${fmt(num(o.tdd),0)} U/día; basal ${fmt(num(o.bas),0)} U; regular ${fmt(num(o.pre),0)} U por comida`)}
+ $('#orders').innerHTML=L.map(x=>`<li>${esc(x)}</li>`).join('')||'<li class="small" style="list-style:none;margin-left:-18px">Todavía no das órdenes.</li>';
+ const rate=S.given[3]&&C.cad?num(S.o2.ml):S.given[2]&&(S.o1.ini==='si'||S.phase>=3)?num(S.o1.ml):NaN;
+ $('#pump').textContent=Number.isFinite(rate)?`${fmt(rate)} mL/h`:'-- mL/h';
+ $('#monFc').textContent=`FC ${C.fc}`;$('#monPa').textContent=C.pa;
 }
 function renderLog(){
- $('#log').innerHTML=S.log.map(m=>`<div class="msg ${m.w}"><small>${m.w==='est'?'Estudiante':m.w==='pac'?C.name.split(' ')[0]:''}</small>${esc(m.t)}</div>`).join('')||`<div class="msg sys">${S.phase===5?'Explícale al paciente el nuevo tratamiento.':'Empieza la entrevista: saluda y pregunta como lo harías en la consulta.'}</div>`;
+ $('#log').innerHTML=S.log.length?S.log.map(m=>m.w==='sys'?`<div class="msg sys small">${esc(m.t)}</div>`:`<div class="msg ${m.w}"><small>${m.w==='est'?'Médico (tú)':'Lcda. Toapanta'}</small>${esc(m.t)}</div>`).join(''):`<div class="msg sys"><p style="margin:0 0 10px">La enfermera te espera para reportar al paciente de la cama 3.</p><button type="button" class="pri" id="startBtn">Iniciar turno</button></div>`;
  $('#log').scrollTop=$('#log').scrollHeight;
 }
 function render(){
- $('#steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-go="${i+1}" ${S.phase===i+1?'aria-current="step"':''} class="${i+1<S.phase||(i===5&&S.done)?'ok':''}"><b>${i+1}</b>${s}</button>`).join('');
  const p=S.phase;
- $('#chatPanel').hidden=!(p===1||p===5);
- ['p2','p3','p4','p6'].forEach(id=>$('#'+id).hidden=id!=='p'+p);
- $('#chatTitle').textContent=p===5?'Indicaciones al paciente':'Entrevista';
- $('#chatHint').textContent=p===5?'Explícale qué insulina usará, cuánto, cuándo, cómo y qué hacer si algo sale mal. Usa palabras sencillas.':'Haz la anamnesis dirigida. Cuando tengas los datos, revisa los resultados.';
- $('#chips').innerHTML=p===1?['Buenos días, soy el estudiante de medicina. ¿Cómo se ha sentido?','¿Trajo sus exámenes?','¿Tiene alguna pregunta?'].map(x=>`<button type="button" data-say="${esc(x)}">${esc(x)}</button>`).join('')+'<button type="button" class="pri" data-go="2">Siguiente: resultados</button>':p===5?'<button type="button" class="pri" id="fin">Finalizar y ver retroalimentación</button>':'';
- renderLog();
- const m=S.m;
- for(const [k,id] of [['conf','Conf'],['anx','Anx'],['und','Und']]){$('#m'+id).style.width=Math.round(m[k])+'%';$('#v'+id).textContent=Math.round(m[k])}
- $('#emo').textContent=emotion();setFace();
- const kn=KEYS.filter(k=>S.keys[k.id]);
- $('#kCount').textContent=`${kn.length} de ${KEYS.length}`;$('#kBar').style.width=kn.length*10+'%';
- $('#kTags').innerHTML=kn.map(k=>`<span>${esc(k.l)}</span>`).join('')||'<span class="small" style="border:0;background:none;padding:0">Aún sin datos</span>';
- const ic=TOP.filter(x=>S.ind[x.id]);
- $('#indCard').hidden=p<5;
- $('#iCount').textContent=`${ic.length} de ${TOP.length}`;$('#iBar').style.width=ic.length*10+'%';
- $('#iTags').innerHTML=ic.map(x=>`<span>${esc(x.l)}</span>`).join('');
- if(p===6)renderGrade();
-}
-function renderCase(){
- paint();
- $('#pname').textContent=C.name;$('#pinfo').textContent=`· ${C.age} años · DM2 hace ${C.years} años`;
- $('#code').textContent=C.code;$('#kg').textContent=C.kg+' kg';
- const L=[['Peso',`${C.kg} kg`,''],['Talla',`${fmt(C.cm/100,2)} m`,''],['IMC',`${fmt(C.bmi)} kg/m²`,'18,5–24,9'],['Presión arterial',`${C.pa} mmHg`,'<130/80'],['HbA1c',`${fmt(C.a1c)} %`,'Meta <7 %',1],['Glucosa en ayunas',`${C.fpg} mg/dL`,'Meta 80–130',1],['Glucosa 2 h posprandial',`${C.ppg} mg/dL`,'Meta <180',1],['Creatinina',`${fmt(C.scr,2)} mg/dL`,C.fem?'0,5–1,0':'0,7–1,2',C.scr>(C.fem?1:1.2)],['TFGe (CKD-EPI 2021)',`${C.egfr} mL/min/1,73 m²`,'≥60',C.egfr<60],['Potasio','4,3 mEq/L','3,5–5,0'],['Cetonas en orina','Negativo','Negativo']];
- $('#labs').innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td class="${r[3]?'hi':''}">${r[1]}</td><td>${r[2]}</td></tr>`).join('');
- $('#meds').innerHTML=['Metformina 1000 mg cada 12 horas (desayuno y merienda)','Gliclazida de liberación modificada 60 mg: 2 tabletas en el desayuno (120 mg/día)','Losartán 50 mg cada día'].map(x=>`<li>${x}</li>`).join('');
- $('#hypoTxt').textContent=`Dos semanas después, ${C.name.split(' ')[0]} se aplica ${C.Y} U/día y trae una glucemia en ayunas de 62 mg/dL, sin causa aparente (comió normal y no hizo más ejercicio). ¿Cuál es la nueva dosis?`;
- const Q=(name,legend,opts,type='radio')=>`<fieldset><legend>${legend}</legend>${opts.map((o,i)=>`<label class="opt"><input type="${type}" name="${name}" value="${i}">${esc(o)}</label>`).join('')}</fieldset>`;
- $('#dec').innerHTML=Q('con','Conducta principal',CONDUCTA)+Q('just','¿Qué datos justifican la conducta? (marca todos los que apliquen)',JUST,'checkbox')+Q('met','¿Qué haces con la metformina?',METF)+Q('gli','¿Qué haces con la gliclazida?',GLIC)+'<div class="nextrow"><button type="button" data-go="2">Volver a resultados</button><button type="button" class="pri" data-go="4">Siguiente: cálculo</button></div>';
- const d=S.dec;
- document.querySelectorAll('#dec input').forEach(el=>{const v=+el.value;if(el.name==='just')el.checked=(d.just||[]).includes(v);else el.checked=d[el.name]===v});
- for(const k of ['tipo','hora','fac','dosis','vol','inc','dias','lo','hi','nw']){const el=$('#c_'+(k==='nw'?'new':k));el.value=S.calc[k]??''}
+ $('#steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-go="${i+1}" ${p===i+1?'aria-current="step"':''} class="${S.given[i+1]||(i===4&&S.done)||(i===0&&S.started&&p>1)?'ok':''}"><b>${i+1}</b>${s}</button>`).join('');
+ $('#chatPanel').hidden=p===5;
+ $('#pOrder').hidden=!(p>=2&&p<=4);
+ $('#pGrade').hidden=p!==5;
+ $('#chatHint').textContent=p===1?'Escucha el reporte y pídele a la enfermera los datos que te falten. Puedes hablarle con el micrófono.':'Puedes seguir preguntándole datos a la enfermera.';
+ $('#chips').innerHTML=p===1&&S.started?'<button type="button" class="pri" data-go="2">Pasar a la orden inicial</button>':p===4&&S.given[4]?'<button type="button" class="pri" data-go="5">Finalizar y ver retroalimentación</button>':'';
+ $('#give').textContent=S.given[p]?'Corregir la orden':'Dar la orden a la enfermera';
+ $('#back').hidden=false;
+ renderLog();renderSheet();
+ if(p>=2&&p<=4)renderForm();
+ if(p===5)renderGrade();
+ $('#code').textContent=C.code;
 }
 function renderGrade(){
  const it=grade(),tot=it.reduce((a,b)=>a+b.pts,0);
  $('#total').textContent=Math.round(tot)+'/100';
- $('#verdict').textContent=tot>=85?'Muy bien manejado.':tot>=70?'Bien, con aspectos por mejorar.':'Necesita repasar el inicio de insulina.';
- $('#caseLine').textContent=`Caso ${C.code} · ${C.name}, ${C.age} años, ${C.kg} kg`+($('#stu').value?` · ${$('#stu').value}`:'');
- const secs=['Entrevista','Decisión','Cálculo','Indicaciones','Comunicación'].map(s=>{const a=it.filter(x=>x.sec===s);return {s,p:a.reduce((x,y)=>x+y.pts,0),m:a.reduce((x,y)=>x+y.max,0)}});
+ $('#verdict').textContent=tot>=85?'Muy bien manejado.':tot>=70?'Bien, con aspectos por mejorar.':'Necesita repasar la insulina en crisis hiperglucémicas.';
+ $('#caseLine').textContent=`Caso ${C.code} · ${C.cad?'Cetoacidosis':'Estado hiperosmolar'} · ${C.name}, ${C.age} años, ${C.kg} kg`+($('#stu').value?` · ${$('#stu').value}`:'');
+ const secs=['Datos','Orden inicial','Control','Paso a subcutánea','Seguridad'].map(s=>{const a=it.filter(x=>x.sec===s);return {s,p:a.reduce((x,y)=>x+y.pts,0),m:a.reduce((x,y)=>x+y.max,0)}});
  $('#secs').innerHTML=secs.map(x=>`<div class="row"><strong>${x.s}</strong><div class="bar"><i style="width:${x.p/x.m*100}%"></i></div><span>${x.p}/${x.m}</span></div>`).join('');
  const lab={ok:'Correcto',par:'Parcial',no:'Revisar'};
  $('#items').innerHTML=secs.map(x=>`<h3>${x.s}</h3>`+it.filter(i=>i.sec===x.s).map(i=>`<div class="it"><span class="tag ${i.st}">${lab[i.st]}</span><div><strong>${esc(i.l)}</strong> · ${i.pts}/${i.max}${i.note&&i.st!=='ok'?`<p>${esc(i.note)}</p>`:''}</div></div>`).join('')).join('');
+ const K=C.k;
  $('#key').innerHTML=`<strong>Respuesta esperada para este caso</strong><ul>
-<li>Conducta: iniciar insulina basal y mantener metformina${C.egfr<45?' con máximo 1000 mg/día por TFGe de '+C.egfr:''}; ${C.hypo?'suspender':'reducir o suspender'} la gliclazida.</li>
-<li>Insulina NPH antes de dormir (o glargina si está disponible).</li>
-<li>Factor 0,1–0,2 U/kg/día${C.risk.length?' (mejor cerca de 0,1 por riesgo de hipoglucemia: '+C.risk.join(', ')+')':''}: ${C.doseLo}–${C.doseHi} U/día; referencia ${C.ref} U = ${fmt(C.ref/100,2)} mL.</li>
-<li>Subir 2 U cada 3 días hasta glucemia en ayunas de 80–130 mg/dL.</li>
-<li>Hipoglucemia sin causa con ${C.Y} U: bajar a ${C.newLo}–${C.newHi} U.</li>
-<li>Temor del paciente a abordar: ${esc(C.fear.say)}</li></ul>`;
- S.report=[`Simulador de insulina en DM2`,`Estudiante: ${$('#stu').value||'(sin nombre)'}`,`Caso ${C.code}: ${C.name}, ${C.age} años, ${C.kg} kg`,`Calificación: ${Math.round(tot)}/100`,...secs.map(x=>`- ${x.s}: ${x.p}/${x.m}`),'Por revisar:',...it.filter(i=>i.st!=='ok').map(i=>`- ${i.sec} · ${i.l} (${i.pts}/${i.max})`)].join('\n');
+<li>${C.cad?'Cetoacidosis diabética':'Estado hiperglucémico hiperosmolar (osmolalidad efectiva '+C.osm+')'}; suspender metformina y gliclazida.</li>
+<li>Potasio ${fmt(K)}: ${K<3.5?'reponer KCl 10 mEq/h y diferir la insulina hasta K ≥3,5':K<5?'iniciar insulina y añadir 20–30 mEq de KCl por litro':'iniciar insulina sin potasio y controlar a las 2 h'}.</li>
+<li>Insulina regular IV sin bolo: ${fmt(C.fac,2)} × ${C.kg} kg = ${fmt(C.uh)} U/h; con ${C.dil.u} U/${C.dil.ml} mL (${fmt(C.conc,1)} U/mL) = ${fmt(C.mlh)} mL/h.</li>
+<li>${C.cad?`Control con glucosa ${C.g2}: bajar a ${fmt(C.uh2)} U/h (${fmt(C.mlh2)} mL/h), añadir dextrosa 5–10 % y seguir hasta resolver la cetoacidosis.`:`Control: descenso de ${C.drop} mg/dL/h, ${C.drop>120?'demasiado rápido: reducir la infusión':'seguro: mantener la infusión'}; bajo 250 añadir dextrosa 5–10 %.`}</li>
+<li>Subcutánea: ${fmt(C.tLo,2)}–${fmt(C.tHi,2)} U/kg/día (${Math.round(C.tLo*C.kg)}–${Math.round(C.tHi*C.kg)} U/día), mitad basal y mitad regular en 3 comidas; la basal 1–2 h antes de apagar la bomba.</li></ul>`;
+ S.report=[`Simulador: insulina en la emergencia`,`Estudiante: ${$('#stu').value||'(sin nombre)'}`,`Caso ${C.code}: ${C.cad?'cetoacidosis':'estado hiperosmolar'}, ${C.name}, ${C.age} años, ${C.kg} kg`,`Calificación: ${Math.round(tot)}/100`,...secs.map(x=>`- ${x.s}: ${x.p}/${x.m}`),'Por revisar:',...it.filter(i=>i.st!=='ok').map(i=>`- ${i.sec} · ${i.l} (${i.pts}/${i.max})`)].join('\n');
 }
 
 /* ---------- estado ---------- */
-function save(){try{localStorage.setItem('simins:'+C.code,JSON.stringify(S));localStorage.setItem('simins:stu',$('#stu').value)}catch(e){}}
+function localGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function localSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function save(){localSet('simer:'+C.code,JSON.stringify(S));localSet('simins:stu',$('#stu').value)}
 function load(code,snap){
  code=String(code).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||randCode();
  C=makeCase(code);S=fresh();
- let old=snap;if(!old){try{old=JSON.parse(localStorage.getItem('simins:'+code)||'null')}catch(e){}}
- if(old&&old.m)S=Object.assign(fresh(),old);
+ let old=snap;if(!old){try{old=JSON.parse(localGet('simer:'+code)||'null')}catch(e){}}
+ if(old&&old.log)S=Object.assign(fresh(),old);
  try{history.replaceState(null,'','#'+code)}catch(e){location.hash=code}
- renderCase();render();
+ hush();
+ render();
 }
-function go(n){n=clamp(+n,1,6);if(n===6){S.done=true}S.phase=n;save();render();window.scrollTo({top:0,behavior:'smooth'})}
+function go(n){n=clamp(+n,1,5);if(n===5)S.done=true;S.phase=n;save();render();window.scrollTo({top:0,behavior:'smooth'})}
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.go)go(b.dataset.go);
- else if(b.dataset.say){send(b.dataset.say)}
- else if(b.id==='fin')go(6);
+ else if(b.id==='startBtn')start();
 });
 $('#form').addEventListener('submit',e=>{e.preventDefault();const v=$('#msg').value;$('#msg').value='';send(v)});
-$('#dec').addEventListener('change',e=>{const el=e.target,v=+el.value;if(el.name==='just'){const s=new Set(S.dec.just||[]);el.checked?s.add(v):s.delete(v);S.dec.just=[...s]}else S.dec[el.name]=v;save()});
-$('#p4').addEventListener('input',e=>{const id=e.target.id;if(!id.startsWith('c_'))return;const k=id.slice(2)==='new'?'nw':id.slice(2);S.calc[k]=e.target.value;save()});
-$('#p4').addEventListener('change',e=>{const id=e.target.id;if(!id.startsWith('c_'))return;const k=id.slice(2)==='new'?'nw':id.slice(2);S.calc[k]=e.target.value;save()});
+$('#oForm').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){store()[k]=e.target.value;save()}});
+$('#oForm').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){store()[k]=e.target.value;save()}});
+$('#give').addEventListener('click',give);
+$('#back').addEventListener('click',()=>go(S.phase-1));
 $('#newCase').addEventListener('click',()=>load(randCode()));
 $('#again').addEventListener('click',()=>load(randCode()));
 $('#openCode').addEventListener('click',()=>{const v=$('#codeIn').value.trim();if(v)load(v);$('#codeIn').value=''});
 $('#stu').addEventListener('input',save);
+$('#voiceOn').addEventListener('change',()=>{if(!$('#voiceOn').checked)hush()});
 $('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(S.report);$('#copy').textContent='Copiado'}catch(e){const t=$('#copyBox');t.hidden=false;t.value=S.report;t.focus();t.select();$('#copy').textContent='Selecciona y copia el texto'}});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h.toUpperCase()!==C.code)load(h)});
 
-try{$('#stu').value=localStorage.getItem('simins:stu')||''}catch(e){}
-const start=d=>load((d&&d.code)||location.hash.slice(1)||randCode(),d&&d.S);
+$('#stu').value=localGet('simins:stu')||'';
+const boot=d=>load((d&&d.code)||location.hash.slice(1)||randCode(),d&&d.S);
 window.claude?.hot?.snapshot?.(()=>({code:C.code,S}));
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
 </body>
